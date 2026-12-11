@@ -323,6 +323,217 @@
       }
     }
   </style>
+
+  <style>
+    /* Read-only Pioneer Cafe page-flip menu */
+    #flip-menu .flipbook-stage {
+      display: flex;
+      justify-content: center;
+      perspective: 1800px;
+      padding: 8px 0;
+    }
+    #flip-menu .pioneer-flipbook {
+      position: relative;
+      width: min(100%, 760px);
+      aspect-ratio: 1.42 / 1;
+      max-height: 590px;
+      transform-style: preserve-3d;
+      outline: none;
+      isolation: isolate;
+    }
+    #flip-menu .pioneer-flipbook:focus-visible {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 7px;
+      border-radius: 8px;
+    }
+    #flip-menu .flipbook-spine {
+      position: absolute;
+      z-index: 50;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 15px;
+      background: linear-gradient(90deg, rgb(0 0 0 / .24), rgb(255 255 255 / .12), transparent);
+      pointer-events: none;
+      border-radius: 8px 0 0 8px;
+    }
+    #flip-menu .flipbook-pages {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    #flip-menu .flipbook-page {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 760ms cubic-bezier(.2,.72,.16,1);
+      border-radius: 8px 14px 14px 8px;
+      box-shadow: 5px 8px 22px rgb(0 0 0 / .17), inset 1px 0 rgb(255 255 255 / .55);
+      backface-visibility: hidden;
+      background: #fbf8ef;
+      color: #25231f;
+    }
+    #flip-menu .flipbook-page.is-turned {
+      transform: rotateY(-180deg);
+    }
+    #flip-menu .flipbook-page::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5%;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgb(0 0 0 / .12), transparent);
+    }
+    #flip-menu .flipbook-page-inner {
+      height: 100%;
+      padding: clamp(18px, 4vw, 42px) clamp(18px, 4.5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / .82), transparent 52%),
+        linear-gradient(135deg, #fffdf7, #f2ecdf);
+    }
+    #flip-menu .flipbook-cover .flipbook-page-inner,
+    #flip-menu .flipbook-back .flipbook-page-inner {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #f8f0df;
+      background:
+        radial-gradient(circle at 50% 30%, rgb(255 255 255 / .12), transparent 45%),
+        linear-gradient(145deg, #285d56, #173c38 72%);
+    }
+    #flip-menu .flipbook-brand-mark {
+      width: clamp(42px, 7vw, 68px);
+      height: clamp(42px, 7vw, 68px);
+      border: 1px solid rgb(248 240 223 / .65);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: clamp(12px, 2.2vw, 22px);
+      color: #f3c46e;
+    }
+    #flip-menu .flipbook-cover-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(30px, 6vw, 62px);
+      font-weight: 800;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+    #flip-menu .flipbook-cover-sub {
+      margin-top: 14px;
+      font-size: clamp(9px, 1.35vw, 12px);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: #f3c46e;
+    }
+    #flip-menu .flipbook-eyebrow {
+      color: #a75b2b;
+      font-size: clamp(8px, 1.2vw, 11px);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    #flip-menu .flipbook-heading {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(22px, 3.3vw, 34px);
+      line-height: 1.05;
+      font-weight: 800;
+      margin-top: 8px;
+      color: #26231e;
+    }
+    #flip-menu .flipbook-rule {
+      width: 46px;
+      height: 2px;
+      background: #a75b2b;
+      margin: 14px 0 18px;
+    }
+    #flip-menu .flipbook-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(9px, 1.8vw, 18px) clamp(18px, 3.5vw, 36px);
+      min-height: 0;
+    }
+    #flip-menu .flipbook-item {
+      min-width: 0;
+      border-bottom: 1px dotted rgb(65 58 47 / .28);
+      padding-bottom: 7px;
+    }
+    #flip-menu .flipbook-item-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    #flip-menu .flipbook-item-name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      font-size: clamp(10px, 1.55vw, 15px);
+      line-height: 1.15;
+    }
+    #flip-menu .flipbook-item-price {
+      flex: 0 0 auto;
+      margin-left: auto;
+      font-size: clamp(9px, 1.4vw, 13px);
+      font-weight: 800;
+      color: #9e4828;
+      font-variant-numeric: tabular-nums;
+    }
+    #flip-menu .flipbook-item-desc {
+      color: #71695e;
+      font-size: clamp(8px, 1.13vw, 11px);
+      line-height: 1.3;
+      margin-top: 3px;
+    }
+    #flip-menu .flipbook-page-number {
+      margin-top: auto;
+      padding-top: 10px;
+      text-align: center;
+      color: #9c9182;
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+    #flip-menu .flip-control {
+      min-height: 40px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-primary);
+      color: var(--text-primary, inherit);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease, opacity .2s ease;
+    }
+    #flip-menu .flip-control:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--bg-surface);
+    }
+    #flip-menu .flip-control:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+    @media (max-width: 560px) {
+      #flip-menu .pioneer-flipbook { aspect-ratio: .82 / 1; max-height: 590px; }
+      #flip-menu .flipbook-page-inner { padding: 22px 18px 16px 22px; }
+      #flip-menu .flipbook-items { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+      #flip-menu .flipbook-item { padding-bottom: 6px; }
+      #flip-menu .flipbook-item-name { font-size: 12px; }
+      #flip-menu .flipbook-item-price { font-size: 11px; }
+      #flip-menu .flipbook-item-desc { font-size: 9px; }
+      #flip-menu .flipbook-heading { font-size: 26px; }
+      #flip-menu .flipbook-rule { margin: 10px 0 12px; }
+      #flip-menu .flipbook-cover-title { font-size: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #flip-menu .flipbook-page { transition-duration: 1ms; }
+    }
+  </style>
+
 </head>
 <body class="antialiased selection:bg-[#C81E2B] selection:text-white">
   <!-- Tactile Grain Overlay -->
@@ -413,6 +624,7 @@
         <nav class="hidden lg:flex items-center gap-1 p-1.5 rounded-2xl border shadow-inner" style="background-color: var(--bg-surface); border-color: var(--border-subtle);" aria-label="Primary Navigation">
           <a href="#daily-specials" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">Daily Specials</a>
           <a href="#diner-menu" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">All-Day Menu</a>
+          <a href="#flip-menu" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">Flip Menu</a>
           <a href="#fountain-gallery" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">Plates &amp; Shakes</a>
           <a href="#mission-street" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">619 Mission St</a>
         </nav>
@@ -474,6 +686,10 @@
         <a href="#diner-menu" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
           <i data-lucide="book-open" class="w-4 h-4" style="color: var(--accent-amber);"></i>
           <span>All-Day Menu</span>
+        </a>
+        <a href="#flip-menu" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <i data-lucide="book-open-check" class="w-4 h-4" style="color: var(--accent-teal);"></i>
+          <span>Flip Menu</span>
         </a>
         <a href="#fountain-gallery" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
           <i data-lucide="ice-cream" class="w-4 h-4" style="color: var(--accent-teal);"></i>
@@ -763,6 +979,41 @@
           <div id="menuListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <!-- Populated via JS -->
           </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- SECTION: READ-ONLY PAGE-FLIP MENU -->
+    <section id="flip-menu" class="py-20 lg:py-24 relative overflow-hidden" aria-labelledby="flip-menu-title">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-10 reveal-up">
+          <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-amber);">Take a closer look</span>
+          <h2 id="flip-menu-title" class="font-serif font-extrabold text-4xl sm:text-5xl mt-2">The Pioneer Menu Book</h2>
+          <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed">Browse our all-day favorites, fountain drinks and sweet treats. Flip through the pages at your own pace.</p>
+        </div>
+
+        <div class="p-3 sm:p-6 lg:p-8 rounded-[2rem] border shadow-xl" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <div class="flipbook-stage">
+            <div id="pioneerFlipBook" class="pioneer-flipbook" tabindex="0" role="group" aria-label="Read-only Pioneer Cafe menu book. Use the previous and next page buttons or arrow keys.">
+              <div class="flipbook-spine" aria-hidden="true"></div>
+              <div id="pioneerFlipPages" class="flipbook-pages"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+            <p class="text-xs uppercase tracking-[0.18em] font-bold opacity-60">Read-only menu · Prices in USD</p>
+            <div class="flex items-center gap-3">
+              <button id="flipPrev" type="button" class="flip-control" aria-label="Previous menu page">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Previous</span>
+              </button>
+              <span id="flipPageCount" class="min-w-20 text-center text-xs font-bold tabular-nums opacity-70" aria-live="polite">Cover</span>
+              <button id="flipNext" type="button" class="flip-control" aria-label="Next menu page">
+                <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <p class="text-center text-[11px] opacity-55 mt-3">You can also use ← and → on your keyboard when the menu book is focused.</p>
         </div>
       </div>
     </section>
@@ -1288,6 +1539,114 @@
       { title: "Pioneer Cafe — Printed Daily Specials (Sun–Sat)", src: "Screenshot 2026-12-11 213113.jpg" },
       { title: "Pioneer Cafe — Printed Beverages, Desserts & Munchies", src: "Screenshot 2026-12-11 213119.jpg" }
     ];
+
+
+    // Read-only page-flip menu. Uses the same verified menuItems data as the order menu.
+    (function initPioneerFlipMenu() {
+      const root = document.getElementById("pioneerFlipBook");
+      const pagesHost = document.getElementById("pioneerFlipPages");
+      const prev = document.getElementById("flipPrev");
+      const next = document.getElementById("flipNext");
+      const count = document.getElementById("flipPageCount");
+      if (!root || !pagesHost || !prev || !next || !Array.isArray(menuItems)) return;
+
+      const categories = [
+        { key: "classics", title: "Breakfast Classics", eyebrow: "Served all day", note: "Breakfast classics are served with hashbrowns and toast." },
+        { key: "omelettes", title: "Omelettes & Favorites", eyebrow: "From the griddle", note: "Made for a hearty start, any time of day." },
+        { key: "fountain", title: "Coffee, Fountain & Ice Cream", eyebrow: "The soda fountain", note: "Classic diner drinks, hand-spun shakes and soft serve." },
+        { key: "desserts", title: "Desserts & Munchies", eyebrow: "Something sweet or savory", note: "Save room for pie, cake and diner snacks." }
+      ];
+      const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+      const money = value => `$${Number(value).toFixed(2)}`;
+
+      const pages = [{
+        type: "cover",
+        html: `<div class="flipbook-page-inner">
+          <div class="flipbook-brand-mark"><i data-lucide="coffee" style="width:28px;height:28px"></i></div>
+          <div class="flipbook-cover-title">Pioneer<br>Cafe</div>
+          <div class="flipbook-cover-sub">Ketchikan, Alaska · All-Day Menu</div>
+          <p style="margin-top:clamp(24px,5vw,48px);font-family:Georgia,serif;font-size:clamp(13px,1.8vw,18px);opacity:.82">Breakfast Served All Day · Ice Cream & Shakes</p>
+          <p style="position:absolute;bottom:22px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.6">Turn the page to explore</p>
+        </div>`
+      }];
+
+      categories.forEach((category, pageIndex) => {
+        const items = menuItems.filter(item => item.cat === category.key);
+        const split = Math.ceil(items.length / 2);
+        const columns = [items.slice(0, split), items.slice(split)];
+        const rows = columns.map(group => group.map(item => `
+          <div class="flipbook-item">
+            <div class="flipbook-item-head">
+              <span class="flipbook-item-name">${escapeHTML(item.name)}</span>
+              <span class="flipbook-item-price">${money(item.price)}</span>
+            </div>
+            <p class="flipbook-item-desc">${escapeHTML(item.desc || "")}</p>
+          </div>`).join("")).join("");
+        pages.push({
+          type: "menu",
+          html: `<div class="flipbook-page-inner">
+            <span class="flipbook-eyebrow">${escapeHTML(category.eyebrow)}</span>
+            <h3 class="flipbook-heading">${escapeHTML(category.title)}</h3>
+            <div class="flipbook-rule"></div>
+            <p style="font-size:clamp(8px,1.1vw,11px);color:#82786b;margin:-8px 0 14px">${escapeHTML(category.note)}</p>
+            <div class="flipbook-items">${rows}</div>
+            <div class="flipbook-page-number">PIONEER CAFE · ${pageIndex + 1}</div>
+          </div>`
+        });
+      });
+
+      pages.push({
+        type: "back",
+        html: `<div class="flipbook-page-inner">
+          <div class="flipbook-brand-mark"><i data-lucide="heart" style="width:26px;height:26px"></i></div>
+          <div class="flipbook-cover-title" style="font-size:clamp(34px,5vw,52px)">Thank<br>You</div>
+          <p style="max-width:320px;margin-top:18px;font-family:Georgia,serif;font-size:clamp(12px,1.7vw,17px);line-height:1.6;opacity:.82">Thanks for making Pioneer Cafe part of your day.</p>
+          <p style="margin-top:28px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#f3c46e">619 Mission Street · Ketchikan, Alaska</p>
+        </div>`
+      });
+
+      pagesHost.innerHTML = pages.map((page, index) => `
+        <article class="flipbook-page ${page.type === "cover" ? "flipbook-cover" : ""} ${page.type === "back" ? "flipbook-back" : ""}"
+          data-page="${index}" style="z-index:${pages.length - index};">
+          ${page.html}
+        </article>`).join("");
+
+      let current = 0;
+      function render() {
+        pagesHost.querySelectorAll(".flipbook-page").forEach((page, index) => {
+          const turned = index < current;
+          page.classList.toggle("is-turned", turned);
+          page.style.zIndex = turned ? index + 1 : pages.length - index;
+          page.setAttribute("aria-hidden", turned ? "true" : "false");
+        });
+        prev.disabled = current === 0;
+        next.disabled = current === pages.length - 1;
+        count.textContent = current === 0 ? "Cover" : current === pages.length - 1 ? "Back cover" : `Page ${current} of ${pages.length - 1}`;
+      }
+      function turn(direction) {
+        current = Math.max(0, Math.min(pages.length - 1, current + direction));
+        render();
+      }
+      prev.addEventListener("click", () => turn(-1));
+      next.addEventListener("click", () => turn(1));
+      root.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight") { event.preventDefault(); turn(1); }
+        if (event.key === "ArrowLeft") { event.preventDefault(); turn(-1); }
+      });
+      // A click on the open page edge advances/returns without exposing order controls.
+      root.addEventListener("click", event => {
+        if (event.target.closest("button")) return;
+        const rect = root.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        if (x > rect.width * .72) turn(1);
+        else if (x < rect.width * .18) turn(-1);
+      });
+      render();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+
 
     let activeDay = "Friday";
     let todayName = "Friday";
@@ -2530,7 +2889,6 @@ void main() {
         };
       }
       const ease = makeBezier(0.22, 1, 0.36, 1);
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const VERT = "attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }";
       const FRAG = `
