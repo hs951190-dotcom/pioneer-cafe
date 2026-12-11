@@ -64,21 +64,51 @@
     }
 
     html.dark {
-      --bg-primary: #110F0E;
-      --bg-surface: #1C1816;
+      --bg-primary: #090808;
+      --bg-surface: rgba(24, 20, 19, 0.78);
       --text-primary: #F7F1E7;
       --accent-crimson: #FF3342;
       --accent-amber: #E57A35;
       --accent-teal: #2D8A85;
-      --border-subtle: rgba(247, 241, 231, 0.13);
+      --border-subtle: rgba(247, 241, 231, 0.14);
+    }
+
+    html {
+      background-color: #FBF6EE;
+    }
+
+    html.dark {
+      background-color: #000000;
     }
 
     body {
-      background-color: var(--bg-primary);
+      background-color: transparent;
       color: var(--text-primary);
       font-family: 'Outfit', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.4s ease, color 0.4s ease;
+      transition: color 0.4s ease;
+    }
+
+    /* ChromeArcs Fallback CSS (Dark Mode) */
+    @keyframes chrome-arcs-drift {
+      to {
+        background-position: 2% -1%, 2% -1%, 2% -1%, 2% -1%, 2% -1%, 2% -1%, 0 0, 0 0;
+      }
+    }
+    .chrome-arcs-fallback {
+      position: absolute;
+      inset: 0;
+      background-color: #000;
+      background-image:
+        radial-gradient(5% 6% at 38% 21%, rgba(255,248,236,0.85), rgba(255,240,220,0) 100%),
+        radial-gradient(10% 5% at 44% 17%, rgba(140,190,255,0.5), rgba(120,170,255,0) 100%),
+        radial-gradient(6% 14% at 36% 30%, rgba(255,150,70,0.4), rgba(255,140,60,0) 100%),
+        radial-gradient(5% 6% at 41% 56%, rgba(255,248,236,0.85), rgba(255,240,220,0) 100%),
+        radial-gradient(10% 5% at 47% 52%, rgba(140,190,255,0.5), rgba(120,170,255,0) 100%),
+        radial-gradient(6% 14% at 39% 65%, rgba(255,150,70,0.4), rgba(255,140,60,0) 100%),
+        linear-gradient(55deg, #000 22%, rgba(0,0,0,0.6) 45%, rgba(0,0,0,0) 68%),
+        repeating-radial-gradient(circle at 330% 150%, #000 0, #9a9a9a 0.12%, #0b0b0b 0.9%, #1d1d1d 3.2%, #4e4e4e 5%, #141414 6.2%, #020202 7.2%, #000 8.8%);
+      animation: chrome-arcs-drift 5s ease-in-out infinite alternate;
     }
 
     /* Fine-grain paper / wet Ketchikan asphalt texture overlay */
@@ -235,6 +265,26 @@
       animation: awningGlow 3.6s infinite ease-in-out;
     }
 
+    /* EdgeBlurCarousel Caption & Active Dot Progress Transitions */
+    .caption-morph {
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .caption-morph.is-swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    @keyframes dotFillProgress {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    .dot-progress-bar {
+      transform-origin: left center;
+      animation: dotFillProgress var(--autoplay-ms, 3150ms) linear forwards;
+    }
+    #pioneerEdgeCarousel:hover .dot-progress-bar {
+      animation-play-state: paused;
+    }
+
     /* Nav Pill Hover Underline */
     .nav-link-pill {
       position: relative;
@@ -262,7 +312,7 @@
     ::-webkit-scrollbar-thumb { background: var(--accent-amber); border-radius: 9999px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .border-beam-card::before, .clock-second-hand, .awning-glow-pill {
+      .border-beam-card::before, .clock-second-hand, .awning-glow-pill, .chrome-arcs-fallback {
         animation: none !important;
       }
       .marquee-track-left {
@@ -281,8 +331,14 @@
   <!-- Interactive Cursor Spotlight Aura -->
   <div id="cursorAura" class="cursor-aura hidden md:block" aria-hidden="true"></div>
 
-  <!-- Ambient Diner Steam & Awning Bokeh Canvas -->
-  <canvas id="dinerCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+  <!-- Dark Mode WebGL ChromeArcs Background (Louis Studios) -->
+  <div id="chromeArcsRoot" role="img" aria-label="Chrome arcs" class="hidden dark:block fixed inset-0 z-0 pointer-events-none overflow-hidden bg-black">
+    <canvas id="chromeArcsCanvas" aria-hidden="true" class="absolute inset-0 w-full h-full block pointer-events-none"></canvas>
+    <div id="chromeArcsFallback" aria-hidden="true" class="chrome-arcs-fallback hidden"></div>
+  </div>
+
+  <!-- Ambient Diner Steam & Awning Bokeh Canvas (Light Mode) -->
+  <canvas id="dinerCanvas" class="block dark:hidden fixed inset-0 pointer-events-none z-0 opacity-50"></canvas>
 
   <!-- SECTION 1: RETRO CLOCK & CHECKERED SIGNBOARD HEADER -->
   <header class="sticky top-0 z-50 transition-all duration-300">
@@ -710,7 +766,7 @@
     </section>
 
     <!-- SECTION 5: BENTO-ASYMMETRIC "ALASKAN PLATES & RETRO FOUNTAIN" GALLERY -->
-    <section id="fountain-gallery" class="py-20 lg:py-28 border-y" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+    <section id="fountain-gallery" class="py-20 lg:py-28 border-y backdrop-blur-md" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-up">
           <div class="max-w-2xl">
@@ -812,6 +868,48 @@
                 <img
                   src="Screenshot 2026-12-11 213303.jpg"
                   alt="Vintage Pioneer Cafe clock logo with checkered stripe"
+                  class="w-24 h-24 rounded-2xl object-cover border mb-3 shadow"
+                  style="border-color: var(--border-subtle);"
+                  loading="lazy"
+                />
+                <h3 class="font-serif font-extrabold text-xl">76+ Years on Mission St</h3>
+                <p class="text-xs sm:text-sm opacity-80 mt-1.5 leading-relaxed">
+                  Step past our stone-and-cedar facade into Ketchikan’s favorite gathering spot—open 24 hours every Friday &amp; Saturday.
+                </p>
+              </div>
+              <a href="#mission-street" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style="color: var(--accent-crimson);">
+                <span>Hours &amp; Directions</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: COMMUNITY REVIEWS MARQUEE (4.4★ ACROSS 750+ REVIEWS) -->
+    <section class="py-16 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-crimson);">4.4 ★ Across 750+ Local &amp; Visitor Reviews</span>
+          <h2 class="font-serif font-extrabold text-3xl sm:text-4xl mt-1">A Ketchikan Institution Since the 1940s</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="https://www.facebook.com/PioneerCafeKetchikan/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-2 hover:scale-105 transition-transform" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <i data-lucide="facebook" class="w-4 h-4 text-blue-600"></i>
+            <span>Facebook</span>
+          </a>
+          <a href="https://www.visitktn.com/listing/pioneer-cafe/2011/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-2 hover:scale-105 transition-transform" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <i data-lucide="compass" class="w-4 h-4" style="color: var(--accent-teal);"></i>
+            <span>Visit Ketchikan</span>
+          </a>
+          <a href="https://www.alaska.org/detail/pioneer-cafe" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-2 hover:scale-105 transition-transform" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <i data-lucide="mountain" class="w-4 h-4" style="color: var(--accent-amber);"></i>
+            <span>Alaska.org</span>
+          </a>
+        </div>
+      </div>
+
       <div class="marquee-wrapper space-y-5 overflow-hidden">
         <!-- Row 1: Left-Scrolling Reviews -->
         <div class="marquee-track-left">
@@ -888,6 +986,65 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6B: WEBGL LIQUID EDGE-BLUR PHOTO REEL -->
+    <section id="edge-blur-reel" class="py-16 lg:py-24 border-t backdrop-blur-md" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-crimson);">Interactive Diner Reel • Drag, Click Side Cards, or Tap</span>
+          <h2 class="font-serif font-extrabold text-3xl sm:text-5xl mt-1.5 leading-tight">
+            Inside 619 Mission Street
+          </h2>
+        </div>
+        <div id="edgeCarouselCaption" class="px-4 py-2 rounded-full border text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 self-start sm:self-auto shadow-xs" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-display uppercase tracking-wider text-white" style="background-color: var(--accent-crimson);" id="edgeCarouselCounter">01 / 06</span>
+          <span id="edgeCarouselCaptionText" class="caption-morph">Pioneer Cafe at Night — Multicolor Awning Lights</span>
+        </div>
+      </div>
+
+      <!-- EdgeBlurCarousel Stage -->
+      <div
+        id="pioneerEdgeCarousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Pioneer Cafe Diner & Storefront Photo Reel"
+        tabindex="0"
+        class="relative w-full h-[420px] sm:h-[520px] lg:h-[580px] select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]"
+        style="touch-action: pan-y; cursor: grab;"
+      >
+        <canvas id="edgeBlurCanvas" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+        <div id="edgeBlurFallback" class="pointer-events-none absolute inset-0 hidden"></div>
+
+        <!-- Previous / Next Controls -->
+        <button
+          id="edgePrevBtn"
+          type="button"
+          aria-label="Previous photo"
+          class="absolute top-1/2 left-3 sm:left-7 z-10 flex w-11 h-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-transform hover:scale-105 active:scale-95 shadow-lg"
+          style="background-color: color-mix(in srgb, var(--bg-primary) 75%, transparent); border-color: var(--border-subtle);"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          id="edgeNextBtn"
+          type="button"
+          aria-label="Next photo"
+          class="absolute top-1/2 right-3 sm:right-7 z-10 flex w-11 h-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-transform hover:scale-105 active:scale-95 shadow-lg"
+          style="background-color: color-mix(in srgb, var(--bg-primary) 75%, transparent); border-color: var(--border-subtle);"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <!-- Dot Navigation -->
+        <div id="edgeDotsContainer" class="absolute inset-x-0 bottom-4 sm:bottom-6 z-10 flex justify-center gap-2"></div>
+        <div id="edgeLiveRegion" aria-live="polite" class="sr-only"></div>
       </div>
     </section>
   </main>
@@ -1435,34 +1592,40 @@
     document.getElementById("themeToggle").addEventListener("click", () => {
       document.documentElement.classList.toggle("dark");
       const isDark = document.documentElement.classList.contains("dark");
-      showToast(isDark ? "24-Hour Friday Night & Awning Lights Mode" : "Mission Street Morning Formica Mode");
+      if (isDark && window.refreshChromeArcs) {
+        requestAnimationFrame(() => window.refreshChromeArcs());
+      }
+      showToast(isDark ? "24-Hour Friday Night & Chrome Arcs Mode" : "Mission Street Morning Formica Cream Mode");
     });
 
     const mobileMenuBtn = document.getElementById("mobileMenuBtn");
     const mobileNavPanel = document.getElementById("mobileNavPanel");
-    mobileMenuBtn.addEventListener("click", () => {
-      const isHidden = mobileNavPanel.classList.toggle("hidden");
-      mobileMenuBtn.setAttribute("aria-expanded", String(!isHidden));
-      document.getElementById("mobileMenuIconOpen").classList.toggle("hidden", !isHidden);
-      document.getElementById("mobileMenuIconClose").classList.toggle("hidden", isHidden);
-    });
-    document.querySelectorAll(".mobile-nav-link").forEach(link => {
-      link.addEventListener("click", () => {
-        mobileNavPanel.classList.add("hidden");
-        document.getElementById("mobileMenuIconOpen").classList.remove("hidden");
-        document.getElementById("mobileMenuIconClose").classList.add("hidden");
+    if (mobileMenuBtn && mobileNavPanel) {
+      mobileMenuBtn.addEventListener("click", () => {
+        const isHidden = mobileNavPanel.classList.toggle("hidden");
+        mobileMenuBtn.setAttribute("aria-expanded", String(!isHidden));
+        document.getElementById("mobileMenuIconOpen").classList.toggle("hidden", !isHidden);
+        document.getElementById("mobileMenuIconClose").classList.toggle("hidden", isHidden);
       });
-    });
+      document.querySelectorAll(".mobile-nav-link").forEach(link => {
+        link.addEventListener("click", () => {
+          mobileNavPanel.classList.add("hidden");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+          document.getElementById("mobileMenuIconOpen").classList.remove("hidden");
+          document.getElementById("mobileMenuIconClose").classList.add("hidden");
+        });
+      });
+    }
 
-    // 8. 3D PERSPECTIVE TILT CARDS & AMBIENT BOKEH/STEAM CANVAS
+    // 8. 3D TILT CARDS & AMBIENT BOKEH CANVAS
     document.querySelectorAll(".tilt-card").forEach(card => {
       const glare = card.querySelector(".tilt-glare");
       card.addEventListener("mousemove", e => {
         const rect = card.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const rotateX = ((y / rect.height) - 0.5) * -7;
-        const rotateY = ((x / rect.width) - 0.5) * 7;
+        const rotateX = ((y / rect.height) - 0.5) * -8;
+        const rotateY = ((x / rect.width) - 0.5) * 8;
         card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
         if (glare) {
           glare.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255,255,255,0.22), transparent 65%)`;
@@ -1528,6 +1691,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("yearSpan").textContent = new Date().getFullYear();
       if (window.lucide) lucide.createIcons();
+      installPioneerImageFallback();
       initKetchikanClockAndDay();
       renderMenu();
       updateOrderDrawer();
@@ -1585,7 +1749,972 @@
           }
         }
       }
+
+      initEdgeBlurCarousel();
+      initChromeArcsBackground();
     });
+
+    // Dark Mode WebGL ChromeArcs Background (Louis Studios)
+    function initChromeArcsBackground(options = {}) {
+      const root = document.getElementById("chromeArcsRoot");
+      const canvas = document.getElementById("chromeArcsCanvas");
+      const fallbackEl = document.getElementById("chromeArcsFallback");
+      if (!root || !canvas) return;
+
+      const speed = options.speed ?? 1;
+      const rings = options.rings ?? 1;
+      const tint = options.tint;
+      const intensity = options.intensity ?? 1;
+      const interactive = options.interactive ?? true;
+
+      const LOOP = 10;
+      const TAU = Math.PI * 2;
+      const REF_W = 1179;
+      const REF_H = 1967;
+      const VIEW_X = 590;
+      const VIEW_Y = 984;
+      const SWAY = 26;
+      const PULL = 0.42;
+      const MAX_PIXELS = 2560 * 1600;
+
+      const VERT = `
+        attribute vec2 aPos;
+        void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+      `;
+
+      const FRAG = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform vec4 uView;
+        uniform vec3 uMotion;
+        uniform mat3 uTint;
+        uniform float uSeed;
+
+        const vec2 C = vec2(3777.39, 2674.21);
+        const float R0 = 6657.9;
+        const float D1 = 2264.66;
+        const float LNQ = 0.0670042;
+
+        float sq(float x) { return x * x; }
+
+        const float CORE = 0.24;
+        const vec2 TAIL_R = vec2(0.40033, 0.33513);
+        const vec2 TAIL_G = vec2(0.38067, 0.32096);
+        const vec2 TAIL_B = vec2(0.35736, 0.32278);
+        const float BLOOM = 2.2;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+        float nudge(vec2 p) {
+          vec2 q = clamp(p, vec2(0.0), vec2(${REF_W}.0, ${REF_H}.0)) / 1000.0 - vec2(0.6, 1.0);
+          float X = q.x, Y = q.y;
+          return -0.01066 + Y * (-0.0588 + Y * (0.02479 + Y * 0.12054))
+            + X * (0.00943 + Y * (0.08212 + Y * 0.05649)) + X * X * (0.06149 - 0.00377 * Y) - 0.01411 * X * X * X;
+        }
+
+        float envelope(vec2 q, float a, float bx, float by, float bxx, float byy, float bxy, float cap) {
+          return exp(min(a + bx * q.x + by * q.y + bxx * q.x * q.x + byy * q.y * q.y + bxy * q.x * q.y, cap));
+        }
+
+        vec2 meet(float ra, float x0, float sx) {
+          float A = x0 - 1000.0 * sx - C.x;
+          float a = sx * sx + 1.0, b = 2.0 * (A * sx - C.y), c = A * A + C.y * C.y - ra * ra;
+          float y = (-b - sqrt(max(b * b - 4.0 * a * c, 0.0))) / (2.0 * a);
+          return vec2(atan(y - C.y, x0 + sx * (y - 1000.0) - C.x), y);
+        }
+
+        float radius(float k) { return R0 - D1 * exp(LNQ * (k - 1.0)); }
+
+        float lobe(float d, float outer, float inner) {
+          return 1.0 * exp(-sq(d / CORE)) + 0.31106 * exp(-abs(d) / (d > 0.0 ? outer : inner));
+        }
+        vec3 sheen(float phi) {
+          return vec3(
+            16.614 * lobe(phi - 0.11247, TAIL_R.x, TAIL_R.y),
+            16.018 * lobe(phi + 0.040111, TAIL_G.x, TAIL_G.y),
+            16.169 * lobe(phi + 0.17831, TAIL_B.x, TAIL_B.y));
+        }
+
+        vec3 band(float kp, float t, float th, float r, float w, float aa, vec4 env) {
+          float m = uView.w, flow = uMotion.x;
+          float kc = 4.5 + (kp + 0.5 - flow - 4.5) / m;
+
+          float crest = 0.46263 + 0.070742 * (kc - 4.0) - 0.0040818 * (degrees(th) + 150.0);
+          float spread = t < crest ? max(0.38553 - 0.071703 * (kc - 4.0), 0.03) : 0.12301;
+          vec3 col = vec3(env.x * exp(-sq((t - crest) / spread)));
+          col += env.y * exp(-sq((1.0 - t) / 0.16965)) * vec3(0.55, 0.7, 1.0);
+
+          float t0 = 0.26151 + 0.032207 * (kc - 4.5);
+          float ta = meet(radius(4.5 + (kp + t0 - flow - 4.5) / m), 536.54 + uMotion.y, 0.014062).x;
+          float u = (th - ta) * r / w;
+          float dt = t - t0;
+          float bend = dt < 0.0 ? 8.3036 : 3.5178 - 0.021064 * (kc - 4.5);
+          float phi = (-u + bend * dt * dt - 0.37954) * (1.0471 - 0.14429 * (kc - 4.5));
+          col += uTint * sheen(phi) * env.w;
+          col += BLOOM * env.w * exp(-sq((phi - 0.12) / 0.42) - sq(dt / 0.2)) * vec3(1.0, 0.9, 0.78);
+
+          float rw = sqrt(0.000144 + aa * aa * 0.35);
+          float prof = 0.012 / rw * exp(-sq(t / rw));
+          if (prof > 1e-4) {
+            float rk = radius(4.5 + (kp - flow - 4.5) / m);
+            vec2 g = meet(rk, 613.43 + uMotion.y, 0.0);
+            float s = (th - g.x) * rk;
+            float hl = max(137.51 + 0.37297 * (g.y - 1000.0), 10.0);
+            float o = -s - hl, i = s - hl;
+            vec3 glint = exp(-max(max(vec3(o - 20.938, o, o + 31.302), vec3(i + 20.938, i, i - 31.302)), 0.0) / 76.225);
+            col += prof * (vec3(env.z) + uTint * (25.0 * env.w * glint));
+          }
+          return col;
+        }
+
+        vec3 encode(vec3 c) {
+          c = clamp(c, 0.0, 1.0);
+          return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+        }
+
+        void main() {
+          vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+          vec2 p = uView.xy + (fc - 0.5 * uRes) * uView.z;
+          vec2 d = p - C;
+          float r = length(d);
+          float th = atan(d.y, d.x);
+          float gap = max(R0 - r, 1.0);
+          float m = uView.w;
+          float K = 4.5 + (1.0 + log(gap / D1) / LNQ + nudge(p) - 4.5) * m + uMotion.x;
+          float w = gap * LNQ / m;
+          float aa = uView.z / w;
+
+          vec2 q = clamp(p, vec2(0.0), vec2(${REF_W}.0, ${REF_H}.0)) / 1000.0 - vec2(0.6, 1.0);
+          float body = envelope(q, -3.7092, 2.4996, -4.3156, -4.975, -1.6414, 0.77581, 0.5);
+          vec4 env = vec4(
+            body,
+            min(sqrt(body) * exp(-2.9914), 1.65),
+            envelope(q, -9.7404, 26.18, -13.223, -19.901, -6.2186, 16.602, 1.0),
+            envelope(q, -1.8032, -1.5862, -0.34234, -12.467, -1.9718, 7.467, 1.0) * uMotion.z
+          );
+
+          float kp = floor(K);
+          float t = K - kp;
+          vec3 col = band(kp, t, th, r, w, aa, env);
+          if (t < aa * 0.5) col = mix(band(kp - 1.0, t + 1.0, th, r, w, aa, env), col, 0.5 + t / aa);
+          else if (t > 1.0 - aa * 0.5) col = mix(band(kp + 1.0, t - 1.0, th, r, w, aa, env), col, 0.5 + (1.0 - t) / aa);
+
+          col = encode(1.0 - exp(-col * 0.69504));
+          col += (hash(fc + uSeed) - 0.5) * (3.0 / 255.0);
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function showFallback() {
+        canvas.classList.add("hidden");
+        if (fallbackEl) fallbackEl.classList.remove("hidden");
+      }
+
+      const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false });
+      if (!gl) {
+        showFallback();
+        return;
+      }
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      const vs = compileShader(gl.VERTEX_SHADER, VERT);
+      const fs = compileShader(gl.FRAGMENT_SHADER, FRAG);
+      if (!prog || !vs || !fs) {
+        showFallback();
+        return;
+      }
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        showFallback();
+        return;
+      }
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const u = n => gl.getUniformLocation(prog, n);
+      const uRes = u("uRes");
+      const uView = u("uView");
+      const uMotion = u("uMotion");
+      const uTint = u("uTint");
+      const uSeed = u("uSeed");
+
+      function readColor(css, ctx) {
+        const hex = css.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i);
+        if (hex) {
+          const h = hex[1].length === 3 ? hex[1].replace(/./g, "$&$&") : hex[1];
+          return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+        }
+        if (!ctx) return [0.5, 0.5, 0.5];
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = "#000";
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const p = ctx.getImageData(0, 0, 1, 1).data;
+        return [p[0] / 255, p[1] / 255, p[2] / 255];
+      }
+
+      const linear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
+      function buildTintMatrix(t) {
+        if (!t) return new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+        const probe = document.createElement("canvas");
+        probe.width = probe.height = 1;
+        const pctx = probe.getContext("2d", { willReadFrequently: true });
+        const warm = readColor(t[0], pctx).map(linear);
+        const cool = readColor(t[1], pctx).map(linear);
+        const peak = Math.max(...warm.map((v, i) => v + cool[i]), 1e-3);
+        const s = Math.min(1, 1 / peak);
+        const mid = warm.map((v, i) => Math.max(0, 1 - s * (v + cool[i])));
+        return new Float32Array([...warm.map(v => v * s), ...mid, ...cool.map(v => v * s)]);
+      }
+
+      gl.uniformMatrix3fv(uTint, false, buildTintMatrix(tint));
+
+      function stepSpring(s, target, dt, omega) {
+        const f = 1 + 2 * dt * omega;
+        const oo = omega * omega;
+        const det = 1 / (f + dt * dt * oo);
+        const x = (f * s.x + dt * s.v + dt * dt * oo * target) * det;
+        s.v = (s.v + dt * oo * (target - s.x)) * det;
+        s.x = x;
+      }
+
+      function viewScale(w, h) {
+        const aspect = w / Math.max(h, 1);
+        return aspect >= 1 ? (REF_W * Math.sqrt(aspect)) / w : REF_W / w;
+      }
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const moving = !reduce && speed > 0;
+      const pointer = { x: 0, on: 0 };
+      let currentScale = 1;
+      let cw = 0, ch = 0, ref = 1;
+      let raf = 0;
+      let last = -1;
+      let clock = 0;
+      const start = performance.now();
+      const shift = { x: 0, v: 0 };
+      const hover = { x: 0, v: 0 };
+
+      const isDarkActive = () => document.documentElement.classList.contains("dark");
+
+      const kick = () => {
+        if (isDarkActive() && !raf) {
+          last = -1;
+          raf = requestAnimationFrame(frame);
+        }
+      };
+
+      const resize = () => {
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(w * h, 1)));
+        cw = Math.max(1, Math.round(w * dpr));
+        ch = Math.max(1, Math.round(h * dpr));
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        currentScale = viewScale(w, h);
+        ref = (currentScale * w) / cw;
+        gl.viewport(0, 0, cw, ch);
+        kick();
+      };
+
+      window.refreshChromeArcs = resize;
+      window.addEventListener("resize", resize, { passive: true });
+      resize();
+
+      window.addEventListener("pointermove", e => {
+        if (!interactive || !isDarkActive()) return;
+        const w = window.innerWidth || 1;
+        pointer.x = VIEW_X + (e.clientX - w / 2) * currentScale;
+        pointer.on = 1;
+        kick();
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", () => {
+        pointer.on = 0;
+        kick();
+      });
+
+      function frame(now) {
+        raf = 0;
+        if (!isDarkActive()) return;
+        const dt = last < 0 ? 0 : Math.min(Math.max(now - last, 0) / 1000, 1 / 20);
+        last = now;
+        if (moving) clock = ((now - start) / 1000) * speed;
+        const lap = (((clock / LOOP) % 1) + 1) % 1;
+
+        const on = interactive ? pointer.on : 0;
+        stepSpring(shift, on ? (pointer.x - 537) * PULL : 0, dt, 4);
+        stepSpring(hover, on, dt, 5);
+        const sway = moving ? SWAY * Math.sin(TAU * lap) : 0;
+
+        gl.uniform2f(uRes, cw, ch);
+        gl.uniform4f(uView, VIEW_X, VIEW_Y, ref, Math.max(rings, 0.1));
+        gl.uniform3f(uMotion, lap, sway + shift.x, intensity * (1 + 0.08 * Math.max(hover.x, 0)));
+        gl.uniform1f(uSeed, moving ? Math.floor(clock * 30) % 97 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        const settled = Math.abs(shift.v) + Math.abs(hover.v) + Math.abs(hover.x - on) < 1e-3;
+        if (isDarkActive() && (moving || !settled)) {
+          raf = requestAnimationFrame(frame);
+        }
+      }
+
+      canvas.addEventListener("webglcontextlost", e => {
+        e.preventDefault();
+        showFallback();
+      });
+
+      if (isDarkActive()) {
+        raf = requestAnimationFrame(frame);
+      }
+    }
+
+    // Smart Image Path Resolver & Custom Diner Visual Fallback (for Sandbox Previews & Local Folders)
+    function createPioneerPlaceholderSvg(label, sublabel = "619 MISSION ST • KETCHIKAN, AK") {
+      const safeTitle = (label || "Pioneer Cafe").slice(0, 46);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2A1815"/>
+            <stop offset="52%" stop-color="#7A1821"/>
+            <stop offset="100%" stop-color="#171615"/>
+          </linearGradient>
+          <pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#FBF6EE" fill-opacity="0.22"/>
+            <rect x="12" y="12" width="12" height="12" fill="#FBF6EE" fill-opacity="0.22"/>
+          </pattern>
+        </defs>
+        <rect width="900" height="680" fill="url(#bg)"/>
+        <rect y="0" width="900" height="18" fill="url(#chk)"/>
+        <rect y="662" width="900" height="18" fill="url(#chk)"/>
+        <circle cx="450" cy="245" r="78" fill="#C81E2B" stroke="#FBF6EE" stroke-width="5"/>
+        <text x="450" y="236" text-anchor="middle" fill="#FBF6EE" font-family="Georgia, serif" font-weight="800" font-size="24">PIONEER</text>
+        <text x="450" y="264" text-anchor="middle" fill="#FFCC4D" font-family="sans-serif" font-weight="700" font-size="14" letter-spacing="4">CAFE</text>
+        <text x="450" y="378" text-anchor="middle" fill="#FBF6EE" font-family="Georgia, serif" font-weight="700" font-size="28">${safeTitle.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>
+        <text x="450" y="418" text-anchor="middle" fill="#E57A35" font-family="sans-serif" font-weight="700" font-size="15" letter-spacing="3">${sublabel}</text>
+        <text x="450" y="458" text-anchor="middle" fill="#FBF6EE" fill-opacity="0.65" font-family="sans-serif" font-size="13">Place local Screenshot JPG/PNG files in the same folder to display original photos</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function installPioneerImageFallback() {
+      document.querySelectorAll("img").forEach(img => {
+        const rawSrc = img.getAttribute("src");
+        if (!rawSrc || rawSrc.startsWith("data:") || rawSrc.startsWith("http")) return;
+
+        const base = rawSrc.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+        const candidates = [
+          encodeURI(rawSrc),
+          `./${encodeURI(rawSrc)}`,
+          encodeURI(`${base}.png`),
+          encodeURI(`${base}.PNG`),
+          encodeURI(`${base}.JPG`),
+          encodeURI(`${base}.jpeg`)
+        ].filter(c => c !== rawSrc);
+
+        let attempt = 0;
+        const handleErr = () => {
+          if (attempt < candidates.length) {
+            img.src = candidates[attempt++];
+          } else {
+            img.removeEventListener("error", handleErr);
+            img.src = createPioneerPlaceholderSvg(img.alt || "Pioneer Cafe Ketchikan");
+          }
+        };
+        img.addEventListener("error", handleErr);
+        if (img.complete && img.naturalWidth === 0) {
+          handleErr();
+        }
+      });
+    }
+
+    // 10. WEBGL LIQUID EDGE-BLUR CAROUSEL WITH VELOCITY-DRIVEN TRANSITION PHYSICS
+    function initEdgeBlurCarousel() {
+      const root = document.getElementById("pioneerEdgeCarousel");
+      const canvas = document.getElementById("edgeBlurCanvas");
+      const fallbackEl = document.getElementById("edgeBlurFallback");
+      const dotsEl = document.getElementById("edgeDotsContainer");
+      const captionTextEl = document.getElementById("edgeCarouselCaptionText");
+      const counterEl = document.getElementById("edgeCarouselCounter");
+      const liveRegionEl = document.getElementById("edgeLiveRegion");
+      if (!root || !canvas) return;
+
+      const images = [
+        { src: "Screenshot 2026-12-11 212948.jpg", alt: "Pioneer Cafe at Night — Multicolor Awning Lights & Cedar Siding" },
+        { src: "Screenshot 2026-12-11 213236.jpg", alt: "Cherry-Red Formica Lunch Counter & Wooden Swivel Stools" },
+        { src: "Screenshot 2026-12-11 213309.jpg", alt: "Clam Chowder, Bacon & Cheese Fishwich & Grilled Alaska Salmon" },
+        { src: "Screenshot 2026-12-11 213442.jpg", alt: "Hand-Spun Fountain Milkshake in Frosted Stainless-Steel Tin" },
+        { src: "Screenshot 2026-12-11 213252.jpg", alt: "Electro Freeze Soft-Serve Ice Cream & Shake Counter" },
+        { src: "Screenshot 2026-12-11 213221.jpg", alt: "619 Mission Street Daytime Entrance — Breakfast Served All Day" }
+      ];
+
+      const cfg = {
+        visible: 3,
+        mobileVisible: 1.4,
+        gap: 48,
+        ratio: 0.78,
+        radius: 18,
+        blur: 18,
+        stretch: 62,
+        smear: 62,
+        rainbow: 74,
+        wobble: 25,
+        fade: 6,
+        fadeY: 12,
+        interval: 2.2,
+        duration: 0.95
+      };
+
+      const count = images.length;
+      const mod = (n, m) => ((n % m) + m) % m;
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+      function makeBezier(x1, y1, x2, y2) {
+        const bx = t => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3;
+        const by = t => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+        return x => {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let lo = 0, hi = 1, t = x;
+          for (let i = 0; i < 20; i++) {
+            t = (lo + hi) / 2;
+            if (bx(t) < x) lo = t;
+            else hi = t;
+          }
+          return by(t);
+        };
+      }
+      const ease = makeBezier(0.22, 1, 0.36, 1);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const VERT = "attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }";
+      const FRAG = `
+        precision highp float;
+        uniform vec2 uRes; uniform vec2 uCard; uniform vec2 uGrid;
+        uniform float uPos; uniform float uStep; uniform float uRadius; uniform float uCount;
+        uniform float uBlur; uniform float uStretch; uniform float uSmear; uniform float uRainbow;
+        uniform float uFade; uniform float uFadeY; uniform float uReflect; uniform float uRGap; uniform float uTime;
+        uniform float uWobble; uniform float uEdge; uniform float uYOff; uniform float uStart; uniform float uVel;
+        uniform sampler2D uTex;
+        float box(vec2 p, vec2 b, float r) {
+          vec2 q = abs(p) - b + r;
+          return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        }
+        vec4 card(vec2 q) {
+          vec2 c = uRes * 0.5;
+          float f = (q.x - c.x) / uStep + uPos;
+          float s = floor(f + 0.5);
+          vec2 l = vec2((f - s) * uStep, q.y - c.y - uYOff);
+          vec2 hb = uCard * 0.5;
+          float a = clamp(0.5 - box(l, hb, uRadius), 0.0, 1.0);
+          if (a <= 0.0) return vec4(0.0);
+          float idx = mod(s, uCount);
+          float col = mod(idx, uGrid.x);
+          float row = floor(idx / uGrid.x + 0.001);
+          vec2 uv = clamp(l / uCard + 0.5, 0.002, 0.998);
+          vec3 rgb = texture2D(uTex, (vec2(col, row) + uv) / uGrid).rgb;
+          return vec4(rgb * a, a);
+        }
+        vec2 warp(vec2 d, float k, float e) {
+          float e2 = e * e;
+          float ny = min(abs(d.y) / max(1.0, uCard.y * 0.5), 1.6);
+          float sy = d.y / (1.0 + uStretch * e2 * k * (0.45 + 0.55 * ny));
+          float sx = d.x * (1.0 - uSmear * e2 * k * 0.45);
+          sx += uWobble * e * uCard.x * 0.05 * sin(d.y * 6.0 / uCard.y + uTime * 1.3);
+          sy += uWobble * e * uCard.y * 0.03 * sin(d.x * 4.0 / uCard.x - uTime * 1.1);
+          return uRes * 0.5 + vec2(sx, sy);
+        }
+        void main() {
+          vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+          vec2 d = p - uRes * 0.5;
+          float speedBoost = clamp(abs(uVel) * 0.55, 0.0, 0.75);
+          float e = clamp(smoothstep(uStart, 1.1, abs(d.x) / uEdge) + speedBoost * 0.42, 0.0, 1.25);
+          vec4 col;
+          if (e < 0.003) {
+            col = card(p);
+          } else {
+            vec3 acc = vec3(0.0); vec3 ws = vec3(0.0); float aSum = 0.0;
+            float dir = abs(uVel) > 0.02 ? sign(uVel) : (d.x < 0.0 ? -1.0 : 1.0);
+            float dynBlur = uBlur * (1.0 + speedBoost * 1.15);
+            for (int i = 0; i < 12; i++) {
+              float t = float(i) / 11.0;
+              float k = 1.0 + (t - 0.5) * uRainbow * (0.9 + speedBoost * 0.5);
+              vec2 j = vec2((t - 0.5) * dynBlur * e * 2.0 * dir, (fract(t * 7.13) - 0.5) * uBlur * e * 0.7);
+              vec4 sm = card(warp(d + j, k, e));
+              vec3 w = vec3(1.0 - smoothstep(0.0, 0.55, t), 1.0 - abs(t - 0.5) * 1.8, smoothstep(0.45, 1.0, t));
+              w = mix(vec3(1.0), max(w, 0.0), clamp(uRainbow, 0.0, 1.0));
+              acc += sm.rgb * w; ws += w; aSum += sm.a;
+            }
+            col = vec4(acc / max(ws, vec3(0.0001)), aSum / 12.0);
+          }
+          float fx = p.x / uRes.x;
+          float fd = max(uFade, 0.0001);
+          float fy = p.y / uRes.y;
+          float fdy = max(uFadeY, 0.0001);
+          col *= smoothstep(0.0, fdy, fy) * smoothstep(0.0, fdy, 1.0 - fy);
+          col *= smoothstep(0.0, fd, fx) * smoothstep(0.0, fd, 1.0 - fx);
+          gl_FragColor = col;
+        }
+      `;
+
+      const UNIFORMS = [
+        "uRes", "uCard", "uGrid", "uPos", "uStep", "uRadius", "uCount", "uBlur", "uStretch",
+        "uSmear", "uRainbow", "uFade", "uFadeY", "uReflect", "uRGap", "uTime", "uWobble", "uEdge",
+        "uYOff", "uStart", "uVel", "uTex"
+      ];
+
+      function setupGL() {
+        const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, alpha: true });
+        if (!gl) return null;
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          if (!sh) return null;
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            gl.deleteShader(sh);
+            return null;
+          }
+          return sh;
+        };
+        const vs = compile(gl.VERTEX_SHADER, VERT);
+        const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+        const prog = vs && fs ? gl.createProgram() : null;
+        if (!vs || !fs || !prog) return null;
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        const tex = gl.createTexture();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, "aPos");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const u = {};
+        UNIFORMS.forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
+        const maxTex = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
+        return { gl, tex, u, maxTex };
+      }
+
+      function loadImg(src) {
+        const base = src.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+        const urls = [
+          src,
+          encodeURI(src),
+          `./${encodeURI(src)}`,
+          encodeURI(`${base}.png`),
+          encodeURI(`${base}.PNG`),
+          encodeURI(`${base}.JPG`)
+        ];
+        return new Promise(resolve => {
+          let i = 0;
+          const img = new Image();
+          if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous";
+          img.decoding = "async";
+          img.onload = () => resolve(img);
+          img.onerror = () => {
+            i++;
+            if (i < urls.length) {
+              img.src = urls[i];
+            } else {
+              resolve(null);
+            }
+          };
+          img.src = urls[0];
+        });
+      }
+
+      async function buildAtlas(maxTex) {
+        const cols = Math.ceil(Math.sqrt(count));
+        const rows = Math.ceil(count / cols);
+        let cw = Math.min(900, Math.floor(maxTex / cols));
+        let ch = Math.round(cw / cfg.ratio);
+        if (ch * rows > maxTex) {
+          ch = Math.floor(maxTex / rows);
+          cw = Math.round(ch * cfg.ratio);
+        }
+        const off = document.createElement("canvas");
+        off.width = cols * cw;
+        off.height = rows * ch;
+        const octx = off.getContext("2d");
+        const loaded = await Promise.all(images.map(i => loadImg(i.src)));
+        if (!octx) return null;
+        loaded.forEach((img, idx) => {
+          const x = (idx % cols) * cw;
+          const y = Math.floor(idx / cols) * ch;
+          if (!img || !img.naturalWidth) {
+            const grad = octx.createLinearGradient(x, y, x + cw, y + ch);
+            grad.addColorStop(0, "#2A1815");
+            grad.addColorStop(0.55, "#8B1B24");
+            grad.addColorStop(1, "#171615");
+            octx.fillStyle = grad;
+            octx.fillRect(x, y, cw, ch);
+            octx.fillStyle = "#FBF6EE";
+            octx.font = `700 ${Math.round(cw * 0.05)}px Georgia, serif`;
+            octx.textAlign = "center";
+            const label = images[idx].alt.split("—")[0].trim();
+            octx.fillText("PIONEER CAFE", x + cw / 2, y + ch * 0.44);
+            octx.fillStyle = "#FFCC4D";
+            octx.font = `600 ${Math.round(cw * 0.032)}px sans-serif`;
+            octx.fillText(label.slice(0, 34), x + cw / 2, y + ch * 0.53);
+            return;
+          }
+          const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+          const w = img.naturalWidth * s;
+          const h = img.naturalHeight * s;
+          octx.save();
+          octx.beginPath();
+          octx.rect(x, y, cw, ch);
+          octx.clip();
+          octx.drawImage(img, x + (cw - w) / 2, y + (ch - h) / 2, w, h);
+          octx.restore();
+        });
+        return { canvas: off, cols, rows };
+      }
+
+      let glState = setupGL();
+      let atlas = null;
+      let useFallback = !glState;
+      let pos = 0;
+      let target = 0;
+      let vel = 0;
+      let activeIdx = 0;
+      let tweenRaf = 0;
+      let dirty = true;
+      let inView = true;
+      let hovered = false;
+      let dragging = false;
+      let autoplayTimer = null;
+
+      function getMetrics() {
+        const r = root.getBoundingClientRect();
+        const w = r.width || 1200;
+        const h = r.height || 520;
+        const small = w < 810;
+        const shown = small ? cfg.mobileVisible : cfg.visible;
+        const g = small ? Math.round(cfg.gap * 0.5) : cfg.gap;
+        let cardW = w / shown - g;
+        let cardH = cardW / cfg.ratio;
+        const maxH = h * 0.78;
+        if (cardH > maxH) {
+          cardH = maxH;
+          cardW = cardH * cfg.ratio;
+        }
+        cardW = Math.max(40, cardW);
+        cardH = Math.max(40, cardH);
+        const step = cardW + g;
+        const half = w / 2;
+        return { w, h, small, shown, cardW, cardH, step, half };
+      }
+
+      function renderDots() {
+        if (!dotsEl) return;
+        const totalMs = Math.round((cfg.interval + cfg.duration) * 1000);
+        dotsEl.innerHTML = images.map((img, i) => {
+          const isAct = i === activeIdx;
+          return `
+            <button
+              type="button"
+              data-dot="${i}"
+              aria-label="Go to photo ${i + 1}: ${img.alt}"
+              aria-current="${isAct ? "true" : "false"}"
+              class="relative overflow-hidden h-2.5 cursor-pointer rounded-full transition-all duration-300 ${isAct ? "w-9 bg-black/20 dark:bg-white/25" : "w-2.5 bg-current opacity-35 hover:opacity-75"}"
+            >
+              ${isAct ? `<span class="dot-progress-bar absolute inset-0 rounded-full bg-[#C81E2B]" style="--autoplay-ms:${totalMs}ms;"></span>` : ""}
+            </button>
+          `;
+        }).join("");
+        dotsEl.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.dot, 10);
+            let diff = idx - activeIdx;
+            if (diff > count / 2) diff -= count;
+            if (diff < -count / 2) diff += count;
+            goTo(Math.round(target) + diff);
+          });
+        });
+      }
+
+      function renderFallback() {
+        if (!fallbackEl) return;
+        const m = getMetrics();
+        const range = Math.ceil(m.shown / 2) + 2;
+        const fadeMask = `linear-gradient(90deg, transparent 0%, #000 ${cfg.fade}%, #000 ${100 - cfg.fade}%, transparent 100%)`;
+        fallbackEl.style.webkitMaskImage = fadeMask;
+        fallbackEl.style.maskImage = fadeMask;
+
+        let html = "";
+        for (let s = Math.floor(pos) - range; s <= Math.ceil(pos) + range; s++) {
+          const item = images[mod(s, count)];
+          const x = (s - pos) * m.step;
+          const dist = Math.abs(s - pos);
+          const a = Math.min(Math.abs(x) / Math.max(1, m.half, m.step * 1.5), 1.25);
+          const b = cfg.blur * Math.pow(a, 1.6) + Math.min(Math.abs(vel) * 4.5, 6);
+          const scale = Math.max(0.88, 1.03 - dist * 0.08);
+          const opacity = Math.max(0.45, 1 - dist * 0.28);
+          const fallbackSrc = createPioneerPlaceholderSvg(item.alt);
+          html += `
+            <img
+              src="${encodeURI(item.src)}"
+              onerror="this.onerror=null;this.src='${fallbackSrc}';"
+              alt="${item.alt}"
+              draggable="false"
+              class="absolute left-1/2 top-1/2 object-cover shadow-2xl"
+              style="width:${m.cardW}px;height:${m.cardH}px;margin-left:${-m.cardW / 2}px;margin-top:${-m.cardH / 2}px;border-radius:${cfg.radius}px;opacity:${opacity.toFixed(2)};transform:translate3d(${x}px,0,0) scale(${scale.toFixed(3)}) scaleY(${(1 + (cfg.stretch / 100) * a * a * 0.35).toFixed(3)});filter:${b > 0.2 ? `blur(${b.toFixed(1)}px)` : "none"};"
+            />
+          `;
+        }
+        fallbackEl.innerHTML = html;
+      }
+
+      function updateCaptionSmooth(idx) {
+        if (counterEl) {
+          counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
+        }
+        if (captionTextEl) {
+          captionTextEl.classList.add("is-swapping");
+          setTimeout(() => {
+            captionTextEl.textContent = images[idx].alt;
+            captionTextEl.classList.remove("is-swapping");
+          }, 150);
+        }
+        if (liveRegionEl) {
+          liveRegionEl.textContent = `Photo ${idx + 1} of ${count}: ${images[idx].alt}`;
+        }
+      }
+
+      function setPos(v, nextVel = 0) {
+        pos = v;
+        vel = nextVel;
+        dirty = true;
+        const nextActive = mod(Math.round(v), count);
+        if (nextActive !== activeIdx) {
+          activeIdx = nextActive;
+          updateCaptionSmooth(activeIdx);
+          renderDots();
+        }
+        if (useFallback) renderFallback();
+      }
+
+      function stopTween() {
+        if (tweenRaf) cancelAnimationFrame(tweenRaf);
+        tweenRaf = 0;
+        vel = 0;
+      }
+
+      function scheduleAutoplay() {
+        clearTimeout(autoplayTimer);
+        if (!inView || dragging || hovered) return;
+        autoplayTimer = setTimeout(() => {
+          goTo(Math.round(target) + 1);
+        }, (cfg.interval + cfg.duration) * 1000);
+      }
+
+      function goTo(to, fast = false) {
+        target = to;
+        stopTween();
+        scheduleAutoplay();
+        const from = pos;
+        const distance = to - from;
+        const ms = reduceMotion ? 220 : (fast ? Math.min(cfg.duration, 0.55) : cfg.duration) * 1000;
+        const t0 = performance.now();
+        let lastPos = from;
+        let lastTime = t0;
+
+        const stepFrame = now => {
+          const t = ms > 0 ? clamp((now - t0) / ms, 0, 1) : 1;
+          const nextPos = from + distance * ease(t);
+          const dt = Math.max(1, now - lastTime);
+          const instantVel = ((nextPos - lastPos) / dt) * 16.67 * 4.5;
+          lastPos = nextPos;
+          lastTime = now;
+          setPos(nextPos, t < 1 ? instantVel : 0);
+          if (t < 1) {
+            tweenRaf = requestAnimationFrame(stepFrame);
+          } else {
+            tweenRaf = 0;
+            vel = 0;
+            dirty = true;
+          }
+        };
+        tweenRaf = requestAnimationFrame(stepFrame);
+      }
+
+      function switchToFallback() {
+        useFallback = true;
+        canvas.style.display = "none";
+        if (fallbackEl) fallbackEl.classList.remove("hidden");
+        renderFallback();
+      }
+
+      if (glState) {
+        buildAtlas(glState.maxTex).then(built => {
+          if (!built || !glState) {
+            switchToFallback();
+            return;
+          }
+          const { gl, tex } = glState;
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          try {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, built.canvas);
+            atlas = { cols: built.cols, rows: built.rows };
+            dirty = true;
+          } catch (err) {
+            switchToFallback();
+          }
+        });
+      } else {
+        switchToFallback();
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      function drawGL(time) {
+        if (useFallback || !glState || !atlas) return;
+        const m = getMetrics();
+        const W = Math.max(1, Math.round(m.w * dpr));
+        const H = Math.max(1, Math.round(m.h * dpr));
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        const { gl, u } = glState;
+        const start = Math.min(0.85, (m.cardW * 0.5) / Math.max(1, m.half) + 0.02);
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(u.uRes, W, H);
+        gl.uniform2f(u.uCard, m.cardW * dpr, m.cardH * dpr);
+        gl.uniform2f(u.uGrid, atlas.cols, atlas.rows);
+        gl.uniform1f(u.uPos, pos);
+        gl.uniform1f(u.uStep, m.step * dpr);
+        gl.uniform1f(u.uRadius, Math.min(cfg.radius, m.cardW / 2, m.cardH / 2) * dpr);
+        gl.uniform1f(u.uCount, count);
+        gl.uniform1f(u.uBlur, cfg.blur * dpr);
+        gl.uniform1f(u.uStretch, cfg.stretch / 100);
+        gl.uniform1f(u.uSmear, cfg.smear / 100);
+        gl.uniform1f(u.uRainbow, cfg.rainbow / 100);
+        gl.uniform1f(u.uFade, cfg.fade / 100);
+        gl.uniform1f(u.uFadeY, cfg.fadeY / 100);
+        gl.uniform1f(u.uReflect, 0);
+        gl.uniform1f(u.uRGap, 10 * dpr);
+        gl.uniform1f(u.uTime, time / 1000);
+        gl.uniform1f(u.uWobble, reduceMotion ? 0 : cfg.wobble / 100);
+        gl.uniform1f(u.uEdge, m.half * dpr);
+        gl.uniform1f(u.uStart, start);
+        gl.uniform1f(u.uYOff, 0);
+        gl.uniform1f(u.uVel, vel);
+        gl.uniform1i(u.uTex, 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function renderLoop(time) {
+        if (!useFallback && inView && (dirty || (!reduceMotion && cfg.wobble > 0) || Math.abs(vel) > 0.001)) {
+          drawGL(time);
+          dirty = false;
+        }
+        requestAnimationFrame(renderLoop);
+      }
+      requestAnimationFrame(renderLoop);
+
+      // Pointer drag, swipe & click-to-slide adjacent cards
+      let dragState = { on: false, x: 0, start: 0, lastX: 0, lastT: 0, v: 0, moved: false };
+      root.addEventListener("pointerdown", e => {
+        if (e.button !== 0 || e.target.closest("button")) return;
+        stopTween();
+        clearTimeout(autoplayTimer);
+        dragState = { on: true, x: e.clientX, start: pos, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false };
+        dragging = true;
+        root.style.cursor = "grabbing";
+        root.setPointerCapture(e.pointerId);
+      });
+      root.addEventListener("pointermove", e => {
+        if (!dragState.on) return;
+        const now = performance.now();
+        const dx = e.clientX - dragState.x;
+        if (Math.abs(dx) > 6) dragState.moved = true;
+        dragState.v = (e.clientX - dragState.lastX) / Math.max(1, now - dragState.lastT);
+        dragState.lastX = e.clientX;
+        dragState.lastT = now;
+        const step = getMetrics().step;
+        setPos(dragState.start - dx / step, -dragState.v * 3.5);
+      });
+      const endDrag = e => {
+        if (!dragState.on) return;
+        const wasClick = !dragState.moved;
+        dragState.on = false;
+        dragging = false;
+        root.style.cursor = "grab";
+        const m = getMetrics();
+        if (wasClick && e && typeof e.clientX === "number") {
+          const rect = root.getBoundingClientRect();
+          const clickOffset = e.clientX - (rect.left + rect.width / 2);
+          if (Math.abs(clickOffset) > m.cardW * 0.42) {
+            goTo(Math.round(target) + (clickOffset > 0 ? 1 : -1));
+            return;
+          }
+        }
+        const fling = clamp((-dragState.v * 260) / m.step, -2, 2);
+        goTo(Math.round(pos + fling), true);
+      };
+      root.addEventListener("pointerup", endDrag);
+      root.addEventListener("pointercancel", endDrag);
+
+      // Arrows, Keyboard, Hover & Viewport observer
+      document.getElementById("edgePrevBtn")?.addEventListener("click", () => goTo(Math.round(target) - 1));
+      document.getElementById("edgeNextBtn")?.addEventListener("click", () => goTo(Math.round(target) + 1));
+      root.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { e.preventDefault(); goTo(Math.round(target) + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); goTo(Math.round(target) - 1); }
+      });
+      root.addEventListener("mouseenter", () => { hovered = true; clearTimeout(autoplayTimer); });
+      root.addEventListener("mouseleave", () => { hovered = false; scheduleAutoplay(); });
+      window.addEventListener("resize", () => { dirty = true; if (useFallback) renderFallback(); });
+
+      if (typeof IntersectionObserver !== "undefined") {
+        new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) { dirty = true; scheduleAutoplay(); }
+          else clearTimeout(autoplayTimer);
+        }, { threshold: 0.05 }).observe(root);
+      }
+
+      renderDots();
+      scheduleAutoplay();
+    }
   </script>
 </body>
 </html>
