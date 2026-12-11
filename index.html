@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pioneer Cafe — Breakfast Served All Day | 619 Mission St, Ketchikan, AK</title>
+  <meta name="description" content="Historic Ketchikan diner, coffee house & ice cream shop on Mission Street. Breakfast Served All Day, Reindeer Sausage, Milkshakes & 24-hour Fridays & Saturdays." />
+
+  <!-- Google Fonts: Fraunces (Editorial Display Serif), Oswald (Mid-Century Signboard Condensed), Outfit (Clean Geometric Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Oswald:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Outfit', 'system-ui', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            morning: {
+              bg: '#FBF6EE',
+              surface: '#F2E7D5',
+              ink: '#171615',
+              crimson: '#C81E2B',
+              amber: '#C86428',
+              teal: '#1F5E5B',
+            },
+            night: {
+              bg: '#110F0E',
+              surface: '#1C1816',
+              ink: '#F7F1E7',
+              crimson: '#FF3342',
+              amber: '#E57A35',
+              teal: '#2D8A85',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-primary: #FBF6EE;
+      --bg-surface: #F2E7D5;
+      --text-primary: #171615;
+      --accent-crimson: #C81E2B;
+      --accent-amber: #C86428;
+      --accent-teal: #1F5E5B;
+      --border-subtle: rgba(23, 22, 21, 0.13);
+    }
+
+    html.dark {
+      --bg-primary: #110F0E;
+      --bg-surface: #1C1816;
+      --text-primary: #F7F1E7;
+      --accent-crimson: #FF3342;
+      --accent-amber: #E57A35;
+      --accent-teal: #2D8A85;
+      --border-subtle: rgba(247, 241, 231, 0.13);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Fine-grain paper / wet Ketchikan asphalt texture overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Classic Black-and-White Checkered Diner Racing Stripe */
+    .checkered-stripe {
+      background-image:
+        linear-gradient(45deg, #171615 25%, transparent 25%),
+        linear-gradient(-45deg, #171615 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #171615 75%),
+        linear-gradient(-45deg, transparent 75%, #171615 75%);
+      background-color: #FBF6EE;
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Cursor Spotlight Aura */
+    .cursor-aura {
+      position: fixed;
+      width: 440px;
+      height: 440px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(200, 30, 43, 0.08) 0%, rgba(200, 100, 40, 0.04) 42%, transparent 70%);
+    }
+    html.dark .cursor-aura {
+      background: radial-gradient(circle, rgba(255, 51, 66, 0.14) 0%, rgba(229, 122, 53, 0.07) 42%, transparent 70%);
+    }
+
+    /* Clock Second-Hand Micro-Animation */
+    @keyframes clockTick {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .clock-second-hand {
+      transform-origin: 50% 50%;
+      animation: clockTick 60s linear infinite;
+    }
+
+    /* Magic UI Animated Border Beam */
+    @keyframes borderBeamSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .border-beam-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.75rem;
+      padding: 2px;
+    }
+    .border-beam-card::before {
+      content: '';
+      position: absolute;
+      inset: -55%;
+      background: conic-gradient(from 0deg, transparent 0%, transparent 62%, var(--accent-crimson) 78%, var(--accent-amber) 92%, transparent 100%);
+      animation: borderBeamSpin 5.5s linear infinite;
+      z-index: 0;
+    }
+    .border-beam-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.75rem - 2px);
+      background-color: var(--bg-surface);
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Velocity-Style Dual Marquee */
+    @keyframes marqueeLeft {
+      0% { transform: translate3d(0%, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes marqueeRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0%, 0, 0); }
+    }
+    .marquee-track-left {
+      display: flex;
+      flex-wrap: nowrap;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeLeft 32s linear infinite;
+    }
+    .marquee-track-right {
+      display: flex;
+      flex-wrap: nowrap;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeRight 36s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track-left,
+    .marquee-wrapper:hover .marquee-track-right {
+      animation-play-state: paused;
+    }
+
+    /* Aceternity UI 3D Perspective Tilt Card */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 10;
+    }
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Magnetic Liquid-Fill CTA Button */
+    .btn-magnetic {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .btn-magnetic::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent-amber);
+      transform: translateY(102%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+    .btn-magnetic:hover::before {
+      transform: translateY(0%);
+    }
+    .btn-magnetic > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Twinkling Awning Light Glow */
+    @keyframes awningGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 51, 66, 0.38), inset 0 0 8px rgba(229, 122, 53, 0.25); }
+      50% { box-shadow: 0 0 20px rgba(229, 122, 53, 0.52), inset 0 0 10px rgba(255, 51, 66, 0.35); }
+    }
+    .awning-glow-pill {
+      animation: awningGlow 3.6s infinite ease-in-out;
+    }
+
+    /* Nav Pill Hover Underline */
+    .nav-link-pill {
+      position: relative;
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+    .nav-link-pill::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: var(--accent-crimson);
+      transform: translateX(-50%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link-pill:hover::after {
+      width: 56%;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-amber); border-radius: 9999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .border-beam-card::before, .clock-second-hand, .awning-glow-pill {
+        animation: none !important;
+      }
+      .marquee-track-left {
+        animation-duration: 75s;
+      }
+      .marquee-track-right {
+        animation-duration: 80s;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#C81E2B] selection:text-white">
+  <!-- Tactile Grain Overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Interactive Cursor Spotlight Aura -->
+  <div id="cursorAura" class="cursor-aura hidden md:block" aria-hidden="true"></div>
+
+  <!-- Ambient Diner Steam & Awning Bokeh Canvas -->
+  <canvas id="dinerCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+
+  <!-- SECTION 1: RETRO CLOCK & CHECKERED SIGNBOARD HEADER -->
+  <header class="sticky top-0 z-50 transition-all duration-300">
+    <!-- Top Micro-Utility Strip -->
+    <div class="border-b text-[11px] font-medium tracking-wide" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 truncate">
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: var(--accent-crimson);"></span>
+          <span class="font-display uppercase tracking-[0.16em] font-semibold opacity-85">619 Mission St, Ketchikan, AK 99901</span>
+          <span class="hidden md:inline opacity-35">|</span>
+          <span id="ketchikanClockText" class="hidden md:inline font-mono text-[11px] opacity-80">AKST --:--</span>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+          <span class="hidden sm:inline font-bold" style="color: var(--accent-teal);">Breakfast Served All Day • Free Coffee Refills</span>
+          <a href="tel:9072253337" class="inline-flex items-center gap-1 font-bold hover:underline" style="color: var(--accent-crimson);">
+            <i data-lucide="phone" class="w-3 h-3"></i>
+            <span>(907) 225-3337</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkered Racing Accent Strip -->
+    <div class="checkered-stripe h-1.5 w-full opacity-90"></div>
+
+    <!-- Main Glassmorphic Signboard Bar -->
+    <div class="backdrop-blur-xl border-b shadow-sm" style="background-color: color-mix(in srgb, var(--bg-primary) 88%, transparent); border-color: var(--border-subtle);">
+      <div id="scrollProgressBar" class="h-[3px] w-full origin-left scale-x-0 transition-transform duration-75" style="background: linear-gradient(90deg, var(--accent-amber), var(--accent-crimson), var(--accent-teal));"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+        <!-- Bespoke SVG Retro Pioneer Cafe Clock Emblem -->
+        <a href="#top" class="flex items-center gap-3.5 group focus:outline-none">
+          <div class="relative w-13 h-13 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 80 80" class="w-13 h-13 sm:w-14 sm:h-14 drop-shadow-md transition-transform duration-500 group-hover:scale-105" aria-hidden="true">
+              <defs>
+                <linearGradient id="clockFaceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E57A35" />
+                  <stop offset="55%" stop-color="#C81E2B" />
+                  <stop offset="100%" stop-color="#171615" />
+                </linearGradient>
+              </defs>
+              <!-- Outer Chrome Bezel -->
+              <circle cx="40" cy="40" r="36" fill="#FBF6EE" stroke="#171615" stroke-width="3" />
+              <circle cx="40" cy="40" r="31" fill="url(#clockFaceGrad)" />
+              <!-- Clock Numerals & Dots -->
+              <text x="40" y="21" text-anchor="middle" fill="#FBF6EE" font-family="Oswald, sans-serif" font-weight="700" font-size="11">12</text>
+              <text x="40" y="66" text-anchor="middle" fill="#FBF6EE" font-family="Oswald, sans-serif" font-weight="700" font-size="11">6</text>
+              <circle cx="17" cy="40" r="2" fill="#FBF6EE" />
+              <circle cx="63" cy="40" r="2" fill="#FBF6EE" />
+              <!-- Hands near 12 -->
+              <line x1="40" y1="40" x2="32" y2="23" stroke="#FBF6EE" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="40" y1="40" x2="43" y2="20" stroke="#FBF6EE" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="40" y1="40" x2="40" y2="15" stroke="#FFCC4D" stroke-width="1.3" stroke-linecap="round" class="clock-second-hand" />
+              <circle cx="40" cy="40" r="3" fill="#171615" stroke="#FBF6EE" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="font-serif font-extrabold text-xl sm:text-2xl tracking-tight">Pioneer Cafe</span>
+              <span class="hidden xl:inline-block px-2 py-0.5 rounded-md text-[10px] font-display uppercase tracking-widest text-white" style="background-color: var(--accent-teal);">76+ Yrs in Ketchikan</span>
+            </div>
+            <span class="block font-display text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold mt-0.5" style="color: var(--accent-amber);">
+              Breakfast Served All Day • Ice Cream &amp; Shakes
+            </span>
+          </div>
+        </a>
+
+        <!-- Elevated Pill-Track Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 p-1.5 rounded-2xl border shadow-inner" style="background-color: var(--bg-surface); border-color: var(--border-subtle);" aria-label="Primary Navigation">
+          <a href="#daily-specials" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">Daily Specials</a>
+          <a href="#diner-menu" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">All-Day Menu</a>
+          <a href="#fountain-gallery" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">Plates &amp; Shakes</a>
+          <a href="#mission-street" class="nav-link-pill px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5">619 Mission St</a>
+        </nav>
+
+        <!-- Right Controls: Live Status Pill + Dual Theme Toggle + Order Drawer + Mobile Menu -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Live Ketchikan Operating Status Pill -->
+          <div id="liveStatusPill" class="awning-glow-pill flex items-center gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full border border-[#FF3342]/60 bg-[#171615] text-[#F7F1E7] text-[10px] sm:text-xs font-display tracking-wider uppercase shadow-md">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-[#FF3342] animate-ping"></span>
+            <span id="statusText" class="text-[#FF3342] font-bold">OPEN NOW • 6 AM–10 PM</span>
+          </div>
+
+          <!-- Dual-Theme Switcher -->
+          <button
+            id="themeToggle"
+            aria-label="Toggle Mission Street Morning and 24-Hour Friday Night Dark Mode"
+            class="p-2.5 rounded-xl border transition-all duration-300 hover:scale-105 active:scale-95"
+            style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+            title="Switch Morning Formica Cream / 24-Hour Friday Night Mode"
+          >
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-300"></i>
+          </button>
+
+          <!-- Table / Take-Out Order Note Button -->
+          <button
+            id="openOrderDrawerBtn"
+            class="relative px-3.5 py-2.5 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 shadow-lg transition-transform hover:scale-105 active:scale-95"
+            style="background-color: var(--accent-crimson);"
+            aria-label="View Diner Order Note"
+          >
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Order Note</span>
+            <span id="orderBadgeCount" class="px-1.5 py-0.2 rounded-full bg-black/35 text-[11px] font-extrabold">0</span>
+          </button>
+
+          <!-- Mobile Drawer Button -->
+          <button
+            id="mobileMenuBtn"
+            class="lg:hidden p-2.5 rounded-xl border transition-transform active:scale-95"
+            style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+            aria-label="Toggle Mobile Navigation"
+            aria-expanded="false"
+          >
+            <i data-lucide="menu" id="mobileMenuIconOpen" class="w-4 h-4 block"></i>
+            <i data-lucide="x" id="mobileMenuIconClose" class="w-4 h-4 hidden"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Menu Drawer -->
+    <div id="mobileNavPanel" class="lg:hidden hidden border-b backdrop-blur-xl shadow-2xl" style="background-color: color-mix(in srgb, var(--bg-primary) 96%, transparent); border-color: var(--border-subtle);">
+      <div class="max-w-7xl mx-auto px-4 py-4 grid grid-cols-2 gap-2.5 text-sm font-bold">
+        <a href="#daily-specials" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <i data-lucide="calendar" class="w-4 h-4" style="color: var(--accent-crimson);"></i>
+          <span>Daily Specials</span>
+        </a>
+        <a href="#diner-menu" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <i data-lucide="book-open" class="w-4 h-4" style="color: var(--accent-amber);"></i>
+          <span>All-Day Menu</span>
+        </a>
+        <a href="#fountain-gallery" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <i data-lucide="ice-cream" class="w-4 h-4" style="color: var(--accent-teal);"></i>
+          <span>Plates &amp; Shakes</span>
+        </a>
+        <a href="#mission-street" class="mobile-nav-link p-3 rounded-xl border flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--accent-crimson);"></i>
+          <span>619 Mission St</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- SECTION 2: WIREFRAME-INVERTED ASYMMETRICAL SPLIT HERO (42% / 58%) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-16 lg:pb-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Left Column (5 Cols / ~42%): Editorial Display Typography & Live Today's Special Pill -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold hero-reveal" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <span class="px-2 py-0.5 rounded-full text-white font-display uppercase tracking-widest text-[10px]" style="background-color: var(--accent-crimson);">4.4 ★ (750+ Reviews)</span>
+            <span>619 Mission St • Ketchikan</span>
+          </div>
+
+          <h1 class="font-serif font-extrabold text-5xl sm:text-6xl tracking-tight leading-[1.03] hero-reveal">
+            Breakfast Served <span class="italic font-bold" style="color: var(--accent-crimson);">All Day</span> on Mission Street.
+          </h1>
+
+          <p class="text-base sm:text-lg leading-relaxed opacity-90 hero-reveal">
+            For over <strong>76 years</strong>, loggers, fishermen, families, and visitors have pulled up a wooden swivel stool at our cherry-red Formica counter for hearty Alaskan breakfasts, reindeer sausage, free coffee refills, and hand-spun milkshakes.
+          </p>
+
+          <!-- Auto-Detected Today's Special Preview Strip -->
+          <div class="p-4 rounded-2xl border space-y-1.5 hero-reveal" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-display uppercase tracking-widest font-bold" style="color: var(--accent-amber);">★ Today’s Featured Special (<span id="heroDayLabel">Friday</span>)</span>
+              <a href="#daily-specials" class="text-xs font-bold underline" style="color: var(--accent-crimson);">See All 7 Days →</a>
+            </div>
+            <div id="heroSpecialHeadline" class="font-serif font-bold text-base sm:text-lg">
+              Clam Chowder with Bacon &amp; Cheese Fishwich — $19.00
+            </div>
+          </div>
+
+          <!-- Hours & Refills Quick Bar -->
+          <div class="grid grid-cols-2 gap-3 hero-reveal">
+            <div class="p-3.5 rounded-2xl border" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-[10px] font-display uppercase tracking-widest opacity-70">Fri &amp; Sat</div>
+              <div class="font-bold text-sm mt-0.5" style="color: var(--accent-crimson);">Open 24 Hours</div>
+            </div>
+            <div class="p-3.5 rounded-2xl border" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-[10px] font-display uppercase tracking-widest opacity-70">Sun – Thu</div>
+              <div class="font-bold text-sm mt-0.5">6:00 AM – 10:00 PM</div>
+            </div>
+          </div>
+
+          <!-- Dual Magnetic CTAs -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-1 hero-reveal">
+            <a
+              href="#diner-menu"
+              class="magnetic-target btn-magnetic px-6 py-4 rounded-2xl text-white font-bold text-sm sm:text-base shadow-xl inline-flex items-center gap-2"
+              style="background-color: var(--accent-crimson);"
+            >
+              <span>Explore Full Diner Menu</span>
+              <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+            </a>
+            <a
+              href="https://maps.app.goo.gl/y3zeC9GAKP9JaLVL8"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="magnetic-target px-5 py-4 rounded-2xl border-2 font-bold text-sm sm:text-base inline-flex items-center gap-2 transition-transform hover:scale-[1.02]"
+              style="border-color: var(--text-primary);"
+            >
+              <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--accent-crimson);"></i>
+              <span>Find Us on Mission St</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column (7 Cols / ~58%): Layered Mid-Century Storefront & Formica Counter Collage -->
+        <div class="lg:col-span-7 relative hero-reveal">
+          <!-- Primary 3D Tilt Photo: Nighttime Exterior with Multicolor Awning String Lights -->
+          <div class="tilt-card relative rounded-tl-[3rem] rounded-br-[3rem] rounded-tr-2xl rounded-bl-2xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#2A2421] bg-[#1C1816]">
+            <div class="tilt-glare"></div>
+            <img
+              src="Screenshot 2026-12-11 212948.jpg"
+              alt="Pioneer Cafe on Mission Street in Ketchikan Alaska at night with glowing multicolor awning string lights, cedar siding, and Reindeer Sausage sign"
+              class="w-full h-[430px] sm:h-[510px] object-cover object-center"
+            />
+            <div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/90 via-black/55 to-transparent text-white flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded bg-[#C81E2B] text-[10px] font-display uppercase tracking-widest mb-1">Historic Mission Street</span>
+                <p class="font-serif font-bold text-lg">Ice Coffee • Ice Cream • Milk Shakes</p>
+                <p class="text-xs text-white/80">Reindeer Sausage • Award-Winning Northwest Chowder</p>
+              </div>
+              <a href="tel:9072253337" class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>(907) 225-3337</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Overlapping Floating Card: Cherry-Red Formica Lunch Counter & Wooden Swivel Stools -->
+          <div class="hidden sm:block absolute -bottom-8 -left-6 w-56 rounded-2xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#2A2421] -rotate-3 hover:rotate-0 transition-transform duration-300 bg-[#1C1816]">
+            <img
+              src="Screenshot 2026-12-11 213236.jpg"
+              alt="Pioneer Cafe interior cherry-red Formica lunch counter with wooden swivel stools and black-and-white checkered floor"
+              class="w-full h-36 object-cover"
+              loading="lazy"
+            />
+            <div class="px-3 py-2 text-[11px] font-bold text-center bg-[#FBF6EE] text-[#171615]">
+              Cherry-Red Counter &amp; Free Coffee Refills
+            </div>
+          </div>
+
+          <!-- Floating Vintage Clock & Checkered Signboard Crop Badge -->
+          <div class="hidden md:flex items-center gap-2.5 absolute -top-5 -right-4 rotate-3 px-4 py-2.5 rounded-2xl shadow-xl text-white font-display tracking-wider text-xs uppercase border-2 border-white/25" style="background-color: var(--accent-teal);">
+            <i data-lucide="coffee" class="w-4 h-4"></i>
+            <span>Free Coffee &amp; Tea Refills ($4.00)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VELOCITY-SENSITIVE CHECKERED TICKER MARQUEE -->
+    <div class="checkered-stripe h-2 w-full opacity-85"></div>
+    <div class="marquee-wrapper border-y py-3.5 overflow-hidden select-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="marquee-track-left items-center font-display uppercase tracking-[0.18em] text-sm sm:text-base font-bold">
+        <div class="flex items-center gap-8 pr-8 shrink-0">
+          <span>★ BREAKFAST SERVED ALL DAY</span>
+          <span style="color: var(--accent-crimson);">● OPEN 24 HOURS FRIDAY &amp; SATURDAY</span>
+          <span>★ FREE COFFEE &amp; TEA REFILLS</span>
+          <span style="color: var(--accent-teal);">● ALASKAN REINDEER SAUSAGE &amp; HALIBUT FISHWICH</span>
+          <span>★ 18+ MILKSHAKE FLAVORS IN STAINLESS TINS</span>
+          <span style="color: var(--accent-amber);">● 619 MISSION ST • KETCHIKAN, AK</span>
+        </div>
+        <div class="flex items-center gap-8 pr-8 shrink-0" aria-hidden="true">
+          <span>★ BREAKFAST SERVED ALL DAY</span>
+          <span style="color: var(--accent-crimson);">● OPEN 24 HOURS FRIDAY &amp; SATURDAY</span>
+          <span>★ FREE COFFEE &amp; TEA REFILLS</span>
+          <span style="color: var(--accent-teal);">● ALASKAN REINDEER SAUSAGE &amp; HALIBUT FISHWICH</span>
+          <span>★ 18+ MILKSHAKE FLAVORS IN STAINLESS TINS</span>
+          <span style="color: var(--accent-amber);">● 619 MISSION ST • KETCHIKAN, AK</span>
+        </div>
+      </div>
+    </div>
+    <div class="checkered-stripe h-2 w-full opacity-85"></div>
+
+    <!-- SECTION 3: INTERACTIVE 7-DAY DAILY SPECIALS BOARD (WITH MAGIC UI BORDER BEAM) -->
+    <section id="daily-specials" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 lg:pt-28">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-up">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-crimson);">Rotating Weekly Diner Board</span>
+          <h2 class="font-serif font-extrabold text-4xl sm:text-5xl mt-2 leading-tight">
+            Daily Specials (Sun – Sat)
+          </h2>
+        </div>
+        <p class="text-sm sm:text-base max-w-md opacity-85">
+          Automatically tuned to today in Ketchikan. Tap any day of the week to inspect its lineup—<em>all daily specials are also available any other day of the week for +$3.00!</em>
+        </p>
+      </div>
+
+      <!-- Day Selector Pills -->
+      <div class="flex flex-wrap gap-2 mb-8 reveal-up" id="daySelectorBar">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Border Beam Spotlight Card for Selected Day -->
+      <div class="border-beam-card shadow-2xl reveal-up">
+        <div class="border-beam-inner p-6 sm:p-8 lg:p-10">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b" style="border-color: var(--border-subtle);">
+            <div>
+              <span id="specialBadgeText" class="px-3 py-1 rounded-full text-xs font-display uppercase tracking-widest text-white" style="background-color: var(--accent-crimson);">
+                Today’s Featured Lineup
+              </span>
+              <h3 id="specialDayTitle" class="font-serif font-extrabold text-3xl sm:text-4xl mt-2">Friday Specials</h3>
+            </div>
+            <button onclick="openMenuSheetModal(1)" class="px-4 py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 hover:scale-105 transition-transform" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+              <i data-lucide="file-text" class="w-4 h-4" style="color: var(--accent-amber);"></i>
+              <span>View Printed Specials Sheet</span>
+            </button>
+          </div>
+
+          <div id="specialItemsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ALL-DAY DINER, FOUNTAIN & ICE CREAM MENU EXPLORER -->
+    <section id="diner-menu" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        
+        <!-- Left 4 Columns: Authentic Printed Menus Preview + Modifiers -->
+        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28 reveal-up">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-amber);">Exact Menu &amp; Counter Prices</span>
+            <h2 class="font-serif font-extrabold text-4xl mt-1.5 leading-tight">
+              All-Day Diner &amp; Fountain Menu
+            </h2>
+            <p class="mt-2.5 text-sm opacity-85 leading-relaxed">
+              Served with hashbrowns &amp; toast on Breakfast Classics. Add items to your <strong>Order Note</strong> to calculate dine-in or take-out totals (+$0.75/item take-out).
+            </p>
+          </div>
+
+          <!-- Reindeer Sausage & Take-Out Modifiers Card -->
+          <div class="p-5 rounded-3xl border space-y-4 shadow-md" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-serif font-bold text-base">Sub Alaskan Reindeer (+$4.00)</div>
+                <div class="text-xs opacity-75">Preview swapping Reindeer Sausage on Classics</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="reindeerSubToggle" class="sr-only peer" />
+                <div class="w-12 h-7 bg-black/20 dark:bg-white/15 rounded-full peer peer-checked:bg-[#C81E2B] transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+
+            <div class="pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+              <div>
+                <div class="font-serif font-bold text-base">To-Go Packaging (+$0.75/item)</div>
+                <div class="text-xs opacity-75">Auto-calculate take-out fee in Order Note</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="takeoutToggle" class="sr-only peer" />
+                <div class="w-12 h-7 bg-black/20 dark:bg-white/15 rounded-full peer peer-checked:bg-[#1F5E5B] transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Authentic Printed Menu Thumbnails (Click to Zoom Full Printed Pages) -->
+          <div class="p-5 rounded-3xl border space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="text-xs font-display uppercase tracking-widest font-bold opacity-80">Inspect Original Printed Menus</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="openMenuSheetModal(0)" class="group relative rounded-xl overflow-hidden border aspect-[3/4]" style="border-color: var(--border-subtle);">
+                <img src="Screenshot 2026-12-11 213108.jpg" alt="Pioneer Cafe printed Breakfast menu page" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                <span class="absolute inset-x-0 bottom-0 bg-black/75 text-white text-[9px] font-bold py-1">Breakfast</span>
+              </button>
+              <button onclick="openMenuSheetModal(1)" class="group relative rounded-xl overflow-hidden border aspect-[3/4]" style="border-color: var(--border-subtle);">
+                <img src="Screenshot 2026-12-11 213113.jpg" alt="Pioneer Cafe printed Daily Specials menu page" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                <span class="absolute inset-x-0 bottom-0 bg-black/75 text-white text-[9px] font-bold py-1">Specials</span>
+              </button>
+              <button onclick="openMenuSheetModal(2)" class="group relative rounded-xl overflow-hidden border aspect-[3/4]" style="border-color: var(--border-subtle);">
+                <img src="Screenshot 2026-12-11 213119.jpg" alt="Pioneer Cafe printed Beverages, Desserts & Munchies menu page" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                <span class="absolute inset-x-0 bottom-0 bg-black/75 text-white text-[9px] font-bold py-1">Shakes &amp; Pie</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 8 Columns: Category Filter Tabs + Search + Price Cards -->
+        <div class="lg:col-span-8 space-y-6 reveal-up">
+          <!-- Category Pills -->
+          <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl border" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <button data-cat="all" class="menu-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#C81E2B] text-white shadow">
+              All Menu Items
+            </button>
+            <button data-cat="classics" class="menu-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-80 hover:opacity-100">
+              Breakfast Classics
+            </button>
+            <button data-cat="omelettes" class="menu-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-80 hover:opacity-100">
+              Omelettes &amp; Favorites
+            </button>
+            <button data-cat="fountain" class="menu-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-80 hover:opacity-100">
+              Coffee &amp; Milkshakes
+            </button>
+            <button data-cat="desserts" class="menu-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all opacity-80 hover:opacity-100">
+              Desserts &amp; Munchies
+            </button>
+          </div>
+
+          <!-- Search Filter -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 opacity-50"></i>
+            <input
+              id="menuSearchInput"
+              type="text"
+              placeholder="Search reindeer sausage, omelette, milkshake, pie, calamari..."
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 focus:ring-[#C81E2B]"
+              style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+            />
+          </div>
+
+          <!-- Dynamic Menu Cards -->
+          <div id="menuListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BENTO-ASYMMETRIC "ALASKAN PLATES & RETRO FOUNTAIN" GALLERY -->
+    <section id="fountain-gallery" class="py-20 lg:py-28 border-y" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-up">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--accent-teal);">Real Plates • Real Stainless-Steel Tins</span>
+            <h2 class="font-serif font-extrabold text-4xl sm:text-5xl mt-2 leading-tight">
+              From Alaskan Seafood Plates to Electro Freeze Shakes
+            </h2>
+          </div>
+          <p class="text-sm sm:text-base max-w-md opacity-85">
+            Every photograph below was taken inside Pioneer Cafe on Mission Street—no staged food styling, just generous Ketchikan portions.
+          </p>
+        </div>
+
+        <!-- Staggered Editorial Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          
+          <!-- Card 1 (6 Cols): Bacon & Cheese Fishwich + Clam Chowder & Alaska Salmon Plate -->
+          <article class="md:col-span-6 tilt-card relative rounded-tl-[2.75rem] rounded-br-[2.75rem] rounded-tr-2xl rounded-bl-2xl overflow-hidden border shadow-xl group reveal-up" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="tilt-glare"></div>
+            <div class="relative h-80 sm:h-96 overflow-hidden">
+              <img
+                src="Screenshot 2026-12-11 213309.jpg"
+                alt="Pioneer Cafe Bacon and Cheese Fishwich with crispy bacon, bowl of clam chowder, saltines, and grilled Alaska salmon lunch plate"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold text-white shadow" style="background-color: var(--accent-crimson);">
+                Friday Favorites
+              </span>
+            </div>
+            <div class="p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-serif font-extrabold text-2xl">Bacon Fishwich, Clam Chowder &amp; Salmon</h3>
+                <p class="text-sm opacity-80 mt-1">Clam Chowder w/ Bacon &amp; Cheese Fishwich ($19.00) &amp; Light Salmon Lunch ($20.00).</p>
+              </div>
+              <button onclick="addOrderItem('Clam Chowder w/ Bacon & Cheese Fishwich', 19.00, 'Friday Special')" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white shrink-0" style="background-color: var(--accent-crimson);">
+                + Add $19.00
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 2 (6 Cols): Stainless-Steel Milkshake Tin with Whipped Cream & Red Sprinkles -->
+          <article class="md:col-span-6 tilt-card relative rounded-tr-[2.75rem] rounded-bl-[2.75rem] rounded-tl-2xl rounded-br-2xl overflow-hidden border shadow-xl group reveal-up" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="tilt-glare"></div>
+            <div class="relative h-80 sm:h-96 overflow-hidden">
+              <img
+                src="Screenshot 2026-12-11 213442.jpg"
+                alt="Pioneer Cafe hand-spun milkshake served in a frosted stainless-steel mixing tin topped with whipped cream, bright red sprinkles, and red straw"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold text-white shadow" style="background-color: var(--accent-amber);">
+                18+ Milkshake Flavors
+              </span>
+            </div>
+            <div class="p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-serif font-extrabold text-2xl">Hand-Spun Fountain Milkshakes ($9.00)</h3>
+                <p class="text-sm opacity-80 mt-1">Served frosty in classic stainless-steel tins with whipped cream &amp; sprinkles (+$1 Real PB/Strawberry).</p>
+              </div>
+              <button onclick="addOrderItem('Hand-Spun Fountain Milkshake', 9.00, '18+ Flavors')" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white shrink-0" style="background-color: var(--accent-amber);">
+                + Add $9.00
+              </button>
+            </div>
+          </article>
+
+          <!-- Bottom Row Left (5 Cols): Electro Freeze Ice Cream Shop Counter -->
+          <article class="md:col-span-5 tilt-card relative rounded-3xl overflow-hidden border shadow-lg group reveal-up" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="tilt-glare"></div>
+            <div class="relative h-64 overflow-hidden">
+              <img
+                src="Screenshot 2026-12-11 213252.jpg"
+                alt="Pioneer Cafe Ice Cream Shop counter with Electro Freeze soft serve machine, milkshake mixer, and Cones $5 Cups $5 Shakes $8 Floats $8 menu board"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif font-extrabold text-xl">Electro Freeze Ice Cream Shop</h3>
+                <span class="font-display font-bold text-sm" style="color: var(--accent-teal);">Cones &amp; Cups $5.00</span>
+              </div>
+              <p class="text-xs sm:text-sm opacity-80">Soft-serve cones ($5.00), cups ($5.00), floats ($8.00–$9.00), and Torani Italian sodas ($8.50).</p>
+            </div>
+          </article>
+
+          <!-- Bottom Row Right (7 Cols): Daytime Mission Street Entrance & Retro Clock Logo -->
+          <article class="md:col-span-7 rounded-3xl border overflow-hidden shadow-lg grid grid-cols-1 sm:grid-cols-12 reveal-up" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="sm:col-span-7 relative h-64 sm:h-auto overflow-hidden group">
+              <img
+                src="Screenshot 2026-12-11 213221.jpg"
+                alt="Pioneer Cafe daytime storefront on Mission Street with stone wainscot, cedar siding, and Breakfast Served All Day window sign"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+            </div>
+            <div class="sm:col-span-5 p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <img
+                  src="Screenshot 2026-12-11 213303.jpg"
+                  alt="Vintage Pioneer Cafe clock logo with checkered stripe"
+      <div class="marquee-wrapper space-y-5 overflow-hidden">
+        <!-- Row 1: Left-Scrolling Reviews -->
+        <div class="marquee-track-left">
+          <div class="flex gap-5 pr-5 shrink-0">
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Classic old-school Ketchikan diner! Grabbed a stool at the red counter, ordered Reindeer Sausage &amp; Eggs, and got endless hot coffee refills.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Local • Google Review</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Open 24 hours on Friday and Saturday nights! Nothing beats a late-night Denver Omelette and a peanut butter milkshake in a metal tin.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Mission Street Regular • 4.4★ Rated</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Best clam chowder and bacon fishwich in town. Friendly staff who treat fishermen and visitors like family.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Alaska Visitor • Verified Diner</div>
+            </div>
+          </div>
+          <div class="flex gap-5 pr-5 shrink-0" aria-hidden="true">
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Classic old-school Ketchikan diner! Grabbed a stool at the red counter, ordered Reindeer Sausage &amp; Eggs, and got endless hot coffee refills.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Local • Google Review</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Open 24 hours on Friday and Saturday nights! Nothing beats a late-night Denver Omelette and a peanut butter milkshake in a metal tin.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Mission Street Regular • 4.4★ Rated</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Best clam chowder and bacon fishwich in town. Friendly staff who treat fishermen and visitors like family.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Alaska Visitor • Verified Diner</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Right-Scrolling Reviews -->
+        <div class="marquee-track-right">
+          <div class="flex gap-5 pr-5 shrink-0">
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Tuesday’s Alaska Breakfast with two blueberry cakes, eggs, and reindeer sausage is unbeatable before heading out on the water.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Fisherman • 4.4★ Rated</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Step past the stone storefront on Mission Street and you’re right in a 76-year Ketchikan institution. Love the Anchor Omelette!”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Downtown Regular • Verified Diner</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“The Electro Freeze soft serve and real peanut butter shakes topped with whipped cream and red sprinkles are pure nostalgia.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Family • Google Review</div>
+            </div>
+          </div>
+          <div class="flex gap-5 pr-5 shrink-0" aria-hidden="true">
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Tuesday’s Alaska Breakfast with two blueberry cakes, eggs, and reindeer sausage is unbeatable before heading out on the water.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Fisherman • 4.4★ Rated</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“Step past the stone storefront on Mission Street and you’re right in a 76-year Ketchikan institution. Love the Anchor Omelette!”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Downtown Regular • Verified Diner</div>
+            </div>
+            <div class="w-80 sm:w-96 shrink-0 p-6 rounded-3xl border shadow-sm" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+              <div class="text-amber-500 text-sm mb-2">★★★★★</div>
+              <p class="text-sm leading-relaxed font-medium">“The Electro Freeze soft serve and real peanut butter shakes topped with whipped cream and red sprinkles are pure nostalgia.”</p>
+              <div class="mt-4 text-xs font-bold opacity-65">— Ketchikan Family • Google Review</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECTION 7: MISSION STREET LOCATOR & CHECKERED DINER FOOTER -->
+  <footer id="mission-street" class="bg-[#110F0E] text-[#F7F1E7] pt-16 pb-10 border-t border-white/10 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
+        
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/10 text-xs font-display uppercase tracking-widest text-[#E57A35]">
+            619 Mission St • Historic Downtown Ketchikan
+          </div>
+
+          <h2 class="font-serif font-extrabold text-4xl sm:text-5xl leading-tight">
+            Pull Up a Stool at Pioneer Cafe.
+          </h2>
+
+          <div class="space-y-3 text-sm sm:text-base text-[#F7F1E7]/85">
+            <p class="flex items-start gap-3">
+              <i data-lucide="map-pin" class="w-5 h-5 text-[#FF3342] shrink-0 mt-1"></i>
+              <span><strong>619 Mission St</strong><br />Ketchikan, AK 99901</span>
+            </p>
+            <p class="flex items-center gap-3">
+              <i data-lucide="phone" class="w-5 h-5 text-[#2D8A85] shrink-0"></i>
+              <a href="tel:9072253337" class="hover:text-white underline decoration-[#FF3342]">(907) 225-3337</a>
+            </p>
+            <p class="flex items-start gap-3">
+              <i data-lucide="clock" class="w-5 h-5 text-[#E57A35] shrink-0 mt-1"></i>
+              <span>
+                <strong>Mon – Thu:</strong> 6:00 AM – 10:00 PM<br />
+                <strong>Fri &amp; Sat:</strong> Open 24 Hours<br />
+                <strong>Sunday:</strong> 6:00 AM – 10:00 PM
+              </span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">Dine-In Counter &amp; Booths</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">To-Go (+$0.75/item)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">Local Delivery (+$6.00)</span>
+          </div>
+        </div>
+
+        <!-- Map Card -->
+        <div class="lg:col-span-6">
+          <div class="rounded-3xl overflow-hidden border border-white/15 shadow-2xl h-72 sm:h-80 relative bg-[#1C1816]">
+            <iframe
+              title="Pioneer Cafe 619 Mission St Ketchikan AK Map"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-131.653%2C55.338%2C-131.637%2C55.346&amp;layer=mapnik&amp;marker=55.3422%2C-131.6451"
+              class="w-full h-full border-0 grayscale contrast-125 opacity-90"
+              loading="lazy"
+            ></iframe>
+            <div class="absolute bottom-4 inset-x-4 p-4 rounded-2xl bg-[#110F0E]/95 backdrop-blur-md border border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm">Pioneer Cafe • 619 Mission St</div>
+                <div class="text-xs text-white/70">Breakfast Served All Day • Ketchikan, AK</div>
+              </div>
+              <a
+                href="https://maps.app.goo.gl/y3zeC9GAKP9JaLVL8"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-xl bg-[#FF3342] hover:bg-[#C81E2B] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                Open Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkered Racing Stripe & Architectural Wordmark -->
+      <div class="checkered-stripe h-2 w-full my-8 opacity-85 rounded"></div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
+        <div class="font-serif font-extrabold text-2xl sm:text-4xl tracking-tight text-white/95">
+          PIONEER CAFE <span class="text-[#FF3342]">•</span> KETCHIKAN, ALASKA
+        </div>
+        <div class="text-center sm:text-right">
+          © <span id="yearSpan"></span> Pioneer Cafe • 619 Mission St • Breakfast Served All Day
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRINTED MENU PAGE LIGHTBOX MODAL -->
+  <div id="menuModalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="relative max-w-2xl w-full rounded-3xl overflow-hidden border border-white/20 bg-[#1C1816] shadow-2xl">
+      <div class="p-4 flex items-center justify-between border-b border-white/10 text-white">
+        <span id="menuModalTitle" class="font-serif font-bold text-lg">Printed Menu Page</span>
+        <button onclick="closeMenuSheetModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20" aria-label="Close Menu Image">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="max-h-[80vh] overflow-y-auto p-3 flex justify-center bg-black">
+        <img id="menuModalImg" src="" alt="Pioneer Cafe printed menu sheet" class="max-w-full h-auto rounded-xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER TABLE / TAKE-OUT ORDER NOTE DRAWER -->
+  <div id="orderDrawerBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+  <aside
+    id="orderDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md z-50 transform translate-x-full transition-transform duration-300 border-l shadow-2xl flex flex-col"
+    style="background-color: var(--bg-primary); border-color: var(--border-subtle);"
+    aria-label="Pioneer Cafe Order Note"
+  >
+    <div class="p-6 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent-crimson);">619 Mission St • (907) 225-3337</span>
+        <h3 class="font-serif font-extrabold text-2xl">Your Diner Order Note</h3>
+      </div>
+      <button id="closeOrderDrawerBtn" class="p-2 rounded-xl border hover:opacity-75" style="border-color: var(--border-subtle);" aria-label="Close Order Drawer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="orderListContainer" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+
+    <div class="p-6 border-t space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between text-sm font-bold">
+        <span>Estimated Subtotal:</span>
+        <span id="orderTotalSpan" class="font-display text-xl" style="color: var(--accent-crimson);">$0.00</span>
+      </div>
+      <p class="text-[11px] opacity-75">
+        To-go orders +$0.75/item • Delivery orders +$6.00 extra. Call (907) 225-3337 to place a phone order!
+      </p>
+      <div class="flex gap-2.5">
+        <button id="copyOrderBtn" class="flex-1 py-3.5 px-4 rounded-xl text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg" style="background-color: var(--accent-teal);">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span id="copyBtnText">Copy Order Note</span>
+        </button>
+        <button id="clearOrderBtn" class="py-3.5 px-4 rounded-xl border font-bold text-xs uppercase tracking-wider" style="border-color: var(--border-subtle);">
+          Clear
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#171615] text-[#F7F1E7] border border-white/15 shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+    <span class="w-2 h-2 rounded-full bg-[#C81E2B]"></span>
+    <span id="toastMessage">Added to your Diner Order Note!</span>
+  </div>
+
+  <script>
+    // 1. VERIFIED DAILY SPECIALS DATA (Exact items & prices from Screenshot 2026-12-11 213113.jpg)
+    const dailySpecials = {
+      Sunday: [
+        { name: "Diced Ham and Double-Cheese Omelet with Hashbrowns and Toast", price: 19.00 },
+        { name: "Sausage Gravy on Biscuit with Eggs and Hashbrowns", price: 18.50 },
+        { name: "Steak and Eggs with Hashbrowns and Toast", price: 44.00 }
+      ],
+      Monday: [
+        { name: "Breakfast Burrito with Hashbrowns", price: 19.00 },
+        { name: "Cream of Chicken Mushroom Soup with a Grilled Beef and Cheese on Sourdough", price: 17.00 },
+        { name: "Hamburger Steak and Grilled Onions Dinner", price: 22.50 }
+      ],
+      Tuesday: [
+        { name: "Alaska Breakfast (2 Blueberry Cakes, 2 Eggs, 2oz Reindeer Sausage)", price: 19.50 },
+        { name: "Navy Bean Soup with a Grilled Ham and Cheese on French Bread", price: 17.00 },
+        { name: "Liver and Onions", price: 20.50 }
+      ],
+      Wednesday: [
+        { name: "Denver Scramble Topped with Chili and Cheese, with Hashbrowns and Toast", price: 21.00 },
+        { name: "Tomato Bisque and a Chicken Strip Sandwich", price: 17.00 },
+        { name: "Pork Chops Dinner", price: 25.00 }
+      ],
+      Thursday: [
+        { name: "Creamed Chipped Beef on Toast or Biscuit with Hashbrowns and 2 Eggs on Top", price: 19.50 },
+        { name: "Chicken Noodle Soup and a Bacon Tuna Melt", price: 17.00 },
+        { name: "Chicken Fried Steak Dinner", price: 23.00 }
+      ],
+      Friday: [
+        { name: "Clam Chowder with a Bacon and Cheese Fishwich", price: 19.00 },
+        { name: "Light Salmon Lunch with Your Choice of Soup or Salad and Garlic Bread", price: 20.00 },
+        { name: "Shrimp and Cheddar Omelet with Hashbrowns and Toast", price: 20.00 },
+        { name: "Steak and Deep-Fried Shrimp Combo Dinner", price: 45.00 }
+      ],
+      Saturday: [
+        { name: "Logger's Omelet with Hashbrowns and Toast", price: 21.00 },
+        { name: "Sausage Gravy on Biscuits with Eggs and Hash Browns", price: 19.00 },
+        { name: "Steak and Eggs with Hashbrowns and Toast", price: 44.00 },
+        { name: "Combination Seafood Basket", price: 30.00 },
+        { name: "Steak and Deep-Fried Scallops Combination Dinner", price: 45.00 }
+      ]
+    };
+
+    // 2. VERIFIED ALL-DAY DINER, FOUNTAIN & DESSERT MENU (From Screenshots 213108 & 213119)
+    const menuItems = [
+      // Breakfast Classics (served with hashbrowns & toast; Sub Reindeer +$4.00)
+      { name: "Three Eggs, Any Style", price: 17.00, cat: "classics", desc: "Served with hashbrowns and toast." },
+      { name: "Reindeer Sausage with Three Eggs", price: 21.00, cat: "classics", desc: "Alaskan specialty reindeer sausage served with three eggs, hashbrowns & toast." },
+      { name: "Chicken Fried Steak with Sausage Gravy & Three Eggs", price: 22.50, cat: "classics", desc: "Smothered in hearty sausage gravy with hashbrowns & toast." },
+      { name: "Twelve Ounce Steak with Three Eggs", price: 45.00, cat: "classics", desc: "12oz steak cooked to order with three eggs, hashbrowns & toast." },
+      { name: "Two 8oz Center Cut Pork Chops with Three Eggs", price: 21.50, cat: "classics", desc: "Two center-cut pork chops served with three eggs, hashbrowns & toast." },
+      { name: "Ham, Bacon, or Sausage with Three Eggs", price: 19.00, cat: "classics", desc: "Choice of breakfast meat with three eggs, hashbrowns & toast." },
+      { name: "Canadian Bacon with Three Eggs", price: 19.50, cat: "classics", desc: "Grilled Canadian bacon with three eggs, hashbrowns & toast." },
+      { name: "Hamburger Steak with Three Eggs", price: 21.00, cat: "classics", desc: "Savory hamburger steak with three eggs, hashbrowns & toast." },
+
+      // Omelettes & Favorites
+      { name: "Anchor Omelette", price: 20.00, cat: "omelettes", desc: "Denver omelette with mushrooms, topped with chili, cheese and onion." },
+      { name: "Denver Omelette", price: 20.00, cat: "omelettes", desc: "Four-egg omelette with ham, onion, green peppers and cheese." },
+      { name: "Cheese Omelette", price: 20.00, cat: "omelettes", desc: "Four-egg omelette chock-full of cheddar and Monterey Jack cheese." },
+      { name: "Ultimate Omelette", price: 20.00, cat: "omelettes", desc: "Four-egg omelette filled with hamburger, onion, cheddar & Monterey Jack." },
+      { name: "Taco Omelette", price: 20.00, cat: "omelettes", desc: "Taco meat, lettuce, tomato & cheddar. Served with salsa and sour cream." },
+      { name: "Country Breakfast", price: 21.50, cat: "omelettes", desc: "Three eggs, hashbrowns and two biscuits topped with sausage gravy & 4 links." },
+      { name: "Corned Beef Hash", price: 19.50, cat: "omelettes", desc: "Grilled corned beef hash served with three eggs, hashbrowns and toast." },
+      { name: "Eggs Benedict", price: 19.50, cat: "omelettes", desc: "Toasted English muffin topped with Canadian bacon, poached eggs & hollandaise." },
+      { name: "HOBO", price: 20.00, cat: "omelettes", desc: "Hashbrowns, eggs, green pepper, onion and ham served with a biscuit." },
+      { name: "Stuffed Hashbrowns", price: 21.50, cat: "omelettes", desc: "Hashbrowns, ham, onion, green peppers & cheese topped with two eggs & toast." },
+      { name: "Breakfast Sandwich", price: 17.00, cat: "omelettes", desc: "English muffin, ham or bacon, egg and cheese." },
+      { name: "Old Fashioned Oatmeal or Grits", price: 10.00, cat: "omelettes", desc: "Oatmeal served with raisins, brown sugar and milk; or warm Southern grits." },
+
+      // Coffee, Fountain & Ice Cream Shop
+      { name: "Coffee / Tea (Free Refills)", price: 4.00, cat: "fountain", desc: "Hot diner coffee or tea—refills are always free!" },
+      { name: "Milkshakes (18+ Flavors)", price: 9.00, cat: "fountain", desc: "Blackberry, Butterscotch, Cheesecake, Oreo, Peanut Butter, Strawberry & more (+$1 Real PB/Strawberry)." },
+      { name: "Iced Coffee (Caramel or Plain)", price: 7.00, cat: "fountain", desc: "Chilled Pioneer Cafe iced coffee, plain or caramel." },
+      { name: "Cappuccino (Original or French Vanilla)", price: 7.00, cat: "fountain", desc: "Frothy hot cappuccino in Original or French Vanilla." },
+      { name: "Hot Chocolate w/ Whipped Cream & Sprinkles", price: 5.50, cat: "fountain", desc: "Rich hot cocoa topped with whipped cream and colorful sprinkles." },
+      { name: "Ice Cream Cones or Cups", price: 5.00, cat: "fountain", desc: "Freshly swirled Electro Freeze soft-serve cones or cups." },
+      { name: "Fountain Floats", price: 8.00, cat: "fountain", desc: "Classic ice cream floats with Pepsi, Mug Root Beer, Cherry Pepsi, Sierra Mist & more." },
+      { name: "Italian Sodas (18+ Torani Flavors)", price: 8.50, cat: "fountain", desc: "Sparkling Torani fruit & dessert syrups over ice." },
+      { name: "Red Bull Spritzer", price: 10.50, cat: "fountain", desc: "Custom flavored Red Bull spritzer." },
+
+      // Desserts & Munchies
+      { name: "Homemade Pies (6 Varieties)", price: 7.50, cat: "desserts", desc: "Chocolate Cream, Coconut Cream, Lemon, Apple, Blackberry, or Cherry (+$4 Ice Cream)." },
+      { name: "Carrot Cake or Chocolate Peanut Butter Cake", price: 8.00, cat: "desserts", desc: "Generous diner slice (+$4.00 to add ice cream)." },
+      { name: "Cheesecake", price: 8.00, cat: "desserts", desc: "Classic creamy cheesecake (Add Strawberry for +$3.00)." },
+      { name: "Cinnamon Rolls", price: 7.50, cat: "desserts", desc: "Warm, oversized diner cinnamon roll." },
+      { name: "Calamari (6) or Mozzarella Cheese Sticks (5)", price: 12.00, cat: "desserts", desc: "Crispy golden fried appetizers served hot." },
+      { name: "Popcorn Shrimp or Onion Rings", price: 11.00, cat: "desserts", desc: "Golden basket of popcorn shrimp or thick-cut onion rings." },
+      { name: "French Fries", price: 10.00, cat: "desserts", desc: "Hot, crispy diner french fries." },
+      { name: "Grilled Garlic Bread (2)", price: 5.50, cat: "desserts", desc: "Two slices of buttery toasted garlic bread." }
+    ];
+
+    const printedSheets = [
+      { title: "Pioneer Cafe — Printed Breakfast Menu", src: "Screenshot 2026-12-11 213108.jpg" },
+      { title: "Pioneer Cafe — Printed Daily Specials (Sun–Sat)", src: "Screenshot 2026-12-11 213113.jpg" },
+      { title: "Pioneer Cafe — Printed Beverages, Desserts & Munchies", src: "Screenshot 2026-12-11 213119.jpg" }
+    ];
+
+    let activeDay = "Friday";
+    let todayName = "Friday";
+    let activeCategory = "all";
+    let searchQuery = "";
+    let subReindeer = false;
+    let isTakeout = false;
+    let orderList = [];
+
+    // 3. KETCHIKAN TIME & AUTO-DAY DETECTION
+    function initKetchikanClockAndDay() {
+      try {
+        const now = new Date();
+        const ktnWeekdayLong = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Anchorage",
+          weekday: "long"
+        }).format(now);
+
+        if (dailySpecials[ktnWeekdayLong]) {
+          todayName = ktnWeekdayLong;
+          activeDay = ktnWeekdayLong;
+        }
+      } catch (e) {}
+
+      updateKetchikanStatus();
+      renderDaySelector();
+      renderDailySpecials();
+    }
+
+    function updateKetchikanStatus() {
+      try {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Anchorage",
+          weekday: "short",
+          hour: "numeric",
+          minute: "numeric",
+          hour12: false
+        }).formatToParts(now);
+
+        const clockStr = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Anchorage",
+          weekday: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true
+        }).format(now);
+
+        const clockEl = document.getElementById("ketchikanClockText");
+        if (clockEl) clockEl.textContent = `${clockStr} AKST`;
+
+        const weekday = parts.find(p => p.type === "weekday").value;
+        const hour = parseInt(parts.find(p => p.type === "hour").value, 10);
+        const is24HrDay = weekday === "Fri" || weekday === "Sat";
+        const isOpen = is24HrDay || (hour >= 6 && hour < 22);
+
+        const statusText = document.getElementById("statusText");
+        const statusDot = document.getElementById("statusDot");
+
+        if (is24HrDay) {
+          statusText.textContent = "OPEN 24 HOURS TODAY";
+          statusText.style.color = "#FF3342";
+          statusDot.style.backgroundColor = "#2D8A85";
+        } else if (isOpen) {
+          statusText.textContent = "OPEN NOW • 6 AM–10 PM";
+          statusText.style.color = "#FF3342";
+          statusDot.style.backgroundColor = "#2D8A85";
+        } else {
+          statusText.textContent = "OPENS 6:00 AM AKST";
+          statusText.style.color = "#E57A35";
+          statusDot.style.backgroundColor = "#E57A35";
+        }
+      } catch (e) {}
+    }
+
+    // 4. RENDER DAILY SPECIALS
+    function renderDaySelector() {
+      const bar = document.getElementById("daySelectorBar");
+      const days = Object.keys(dailySpecials);
+      bar.innerHTML = days.map(day => {
+        const isSelected = day === activeDay;
+        const isToday = day === todayName;
+        return `
+          <button
+            onclick="selectSpecialDay('${day}')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center gap-1.5 ${isSelected ? 'bg-[#C81E2B] text-white border-transparent shadow-md scale-[1.03]' : 'opacity-80 hover:opacity-100'}"
+            style="${isSelected ? '' : 'background-color: var(--bg-surface); border-color: var(--border-subtle);'}"
+          >
+            <span>${day}</span>
+            ${isToday ? `<span class="px-1.5 py-0.2 rounded text-[9px] uppercase ${isSelected ? 'bg-black/30 text-white' : 'bg-[#C81E2B] text-white'}">Today</span>` : ''}
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.selectSpecialDay = function(day) {
+      activeDay = day;
+      renderDaySelector();
+      renderDailySpecials();
+    };
+
+    function renderDailySpecials() {
+      const items = dailySpecials[activeDay] || [];
+      const isToday = activeDay === todayName;
+      document.getElementById("specialBadgeText").textContent = isToday
+        ? `★ Today’s Featured Lineup (${activeDay})`
+        : `${activeDay} Lineup (Available Today for +$3.00)`;
+      document.getElementById("specialDayTitle").textContent = `${activeDay} Specials`;
+
+      // Update Hero Today's Special strip
+      const todayItems = dailySpecials[todayName] || items;
+      if (todayItems.length > 0) {
+        document.getElementById("heroDayLabel").textContent = todayName;
+        document.getElementById("heroSpecialHeadline").textContent = `${todayItems[0].name} — $${todayItems[0].price.toFixed(2)}`;
+      }
+
+      const grid = document.getElementById("specialItemsGrid");
+      grid.innerHTML = items.map(item => {
+        const effectivePrice = isToday ? item.price : item.price + 3.00;
+        const noteLabel = isToday ? `${activeDay} Special` : `${activeDay} Special (+$3 Any-Day)`;
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border flex items-center justify-between gap-4" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div>
+              <h4 class="font-serif font-bold text-base sm:text-lg leading-snug">${item.name}</h4>
+              <span class="font-display font-bold text-base mt-1 inline-block" style="color: var(--accent-crimson);">$${effectivePrice.toFixed(2)}</span>
+            </div>
+            <button
+              onclick="addOrderItem('${item.name.replace(/'/g, "\\'")}', ${effectivePrice}, '${noteLabel}')"
+              class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 active:scale-95"
+              style="background-color: var(--accent-crimson);"
+            >
+              + Add
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 5. RENDER ALL-DAY DINER MENU
+    function renderMenu() {
+      const container = document.getElementById("menuListContainer");
+      const filtered = menuItems.filter(item => {
+        const matchCat = activeCategory === "all" || item.cat === activeCategory;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl border opacity-75" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">No menu items matched "${searchQuery}". Try searching "omelette", "reindeer", or "milkshake".</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const applyReindeer = subReindeer && item.cat === "classics" && !item.name.includes("Reindeer");
+        const displayPrice = applyReindeer ? item.price + 4.00 : item.price;
+        const displayTitle = applyReindeer ? `${item.name} (Sub Reindeer)` : item.name;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border flex flex-col justify-between gap-3 transition-shadow hover:shadow-md" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-serif font-bold text-lg leading-snug">${displayTitle}</h3>
+                <span class="font-display font-bold text-lg shrink-0" style="color: var(--accent-crimson);">$${displayPrice.toFixed(2)}</span>
+              </div>
+              <p class="text-xs sm:text-sm opacity-80 mt-1.5 leading-relaxed">${item.desc}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+              <span class="text-[10px] font-display uppercase tracking-widest opacity-65">${item.cat}</span>
+              <button
+                onclick="addOrderItem('${displayTitle.replace(/'/g, "\\'")}', ${displayPrice}, 'All-Day Menu')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition-transform active:scale-95"
+                style="background-color: var(--accent-teal);"
+              >
+                + Add to Note
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".menu-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".menu-tab").forEach(b => {
+          b.classList.remove("bg-[#C81E2B]", "text-white", "shadow");
+          b.classList.add("opacity-80");
+        });
+        btn.classList.add("bg-[#C81E2B]", "text-white", "shadow");
+        btn.classList.remove("opacity-80");
+        activeCategory = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    document.getElementById("menuSearchInput").addEventListener("input", e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderMenu();
+    });
+
+    document.getElementById("reindeerSubToggle").addEventListener("change", e => {
+      subReindeer = e.target.checked;
+      renderMenu();
+      showToast(subReindeer ? "Sub Reindeer (+$4.00) applied to Breakfast Classics!" : "Standard Breakfast Classics restored.");
+    });
+
+    document.getElementById("takeoutToggle").addEventListener("change", e => {
+      isTakeout = e.target.checked;
+      updateOrderDrawer();
+      showToast(isTakeout ? "To-Go packaging (+$0.75/item) enabled." : "Dine-in pricing enabled.");
+    });
+
+    // 6. ORDER NOTE DRAWER LOGIC
+    window.addOrderItem = function(name, price, note) {
+      orderList.push({ id: Date.now() + Math.random(), name, price, note });
+      updateOrderDrawer();
+      showToast(`Added "${name}" ($${price.toFixed(2)})`);
+    };
+
+    window.removeOrderItem = function(id) {
+      orderList = orderList.filter(i => i.id !== id);
+      updateOrderDrawer();
+    };
+
+    function updateOrderDrawer() {
+      document.getElementById("orderBadgeCount").textContent = orderList.length;
+      const container = document.getElementById("orderListContainer");
+      const totalSpan = document.getElementById("orderTotalSpan");
+
+      if (orderList.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 opacity-70 space-y-2"><p class="font-serif font-bold text-lg">Your Order Note is Empty</p><p class="text-xs">Tap "+ Add" next to any breakfast, daily special, or milkshake to build your order.</p></div>`;
+        totalSpan.textContent = "$0.00";
+        return;
+      }
+
+      const itemsSum = orderList.reduce((acc, item) => acc + item.price, 0);
+      const takeoutFee = isTakeout ? orderList.length * 0.75 : 0;
+      const grandTotal = itemsSum + takeoutFee;
+
+      container.innerHTML = orderList.map(item => `
+        <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+          <div>
+            <div class="font-bold text-sm">${item.name}</div>
+            <div class="text-xs opacity-75">${item.note} • $${item.price.toFixed(2)}</div>
+          </div>
+          <button onclick="removeOrderItem(${item.id})" class="p-1.5 rounded-lg hover:bg-red-500/15 text-[#C81E2B]" aria-label="Remove item">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join("") + (isTakeout ? `<div class="text-xs font-semibold px-2 pt-1 opacity-80">+ To-Go Packaging ($0.75 × ${orderList.length}): $${takeoutFee.toFixed(2)}</div>` : "");
+
+      totalSpan.textContent = `$${grandTotal.toFixed(2)}`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const drawer = document.getElementById("orderDrawer");
+    const backdrop = document.getElementById("orderDrawerBackdrop");
+    document.getElementById("openOrderDrawerBtn").addEventListener("click", () => {
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => drawer.classList.remove("translate-x-full"));
+    });
+    function closeOrderDrawer() {
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => backdrop.classList.add("hidden"), 300);
+    }
+    document.getElementById("closeOrderDrawerBtn").addEventListener("click", closeOrderDrawer);
+    backdrop.addEventListener("click", closeOrderDrawer);
+    document.getElementById("clearOrderBtn").addEventListener("click", () => {
+      orderList = [];
+      updateOrderDrawer();
+    });
+
+    document.getElementById("copyOrderBtn").addEventListener("click", () => {
+      if (orderList.length === 0) return;
+      const text = `Pioneer Cafe Order (${isTakeout ? 'To-Go' : 'Dine-In'}):\n` +
+        orderList.map((it, idx) => `${idx + 1}. ${it.name} ($${it.price.toFixed(2)})`).join("\n") +
+        `\nEstimated Total: ${document.getElementById("orderTotalSpan").textContent}`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      document.getElementById("copyBtnText").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyBtnText").textContent = "Copy Order Note"; }, 2000);
+    });
+
+    // Printed Menu Lightbox Controls
+    window.openMenuSheetModal = function(index) {
+      const sheet = printedSheets[index];
+      if (!sheet) return;
+      document.getElementById("menuModalTitle").textContent = sheet.title;
+      document.getElementById("menuModalImg").src = sheet.src;
+      document.getElementById("menuModalBackdrop").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    };
+    window.closeMenuSheetModal = function() {
+      document.getElementById("menuModalBackdrop").classList.add("hidden");
+    };
+    document.getElementById("menuModalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "menuModalBackdrop") closeMenuSheetModal();
+    });
+
+    // 7. THEME TOGGLE & MOBILE DRAWER
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      const isDark = document.documentElement.classList.contains("dark");
+      showToast(isDark ? "24-Hour Friday Night & Awning Lights Mode" : "Mission Street Morning Formica Mode");
+    });
+
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileNavPanel = document.getElementById("mobileNavPanel");
+    mobileMenuBtn.addEventListener("click", () => {
+      const isHidden = mobileNavPanel.classList.toggle("hidden");
+      mobileMenuBtn.setAttribute("aria-expanded", String(!isHidden));
+      document.getElementById("mobileMenuIconOpen").classList.toggle("hidden", !isHidden);
+      document.getElementById("mobileMenuIconClose").classList.toggle("hidden", isHidden);
+    });
+    document.querySelectorAll(".mobile-nav-link").forEach(link => {
+      link.addEventListener("click", () => {
+        mobileNavPanel.classList.add("hidden");
+        document.getElementById("mobileMenuIconOpen").classList.remove("hidden");
+        document.getElementById("mobileMenuIconClose").classList.add("hidden");
+      });
+    });
+
+    // 8. 3D PERSPECTIVE TILT CARDS & AMBIENT BOKEH/STEAM CANVAS
+    document.querySelectorAll(".tilt-card").forEach(card => {
+      const glare = card.querySelector(".tilt-glare");
+      card.addEventListener("mousemove", e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y / rect.height) - 0.5) * -7;
+        const rotateY = ((x / rect.width) - 0.5) * 7;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+        if (glare) {
+          glare.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255,255,255,0.22), transparent 65%)`;
+        }
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+      });
+    });
+
+    const canvas = document.getElementById("dinerCanvas");
+    const ctx = canvas.getContext("2d");
+    let width, height;
+    const bokehColors = ["rgba(200, 30, 43, 0.04)", "rgba(229, 122, 53, 0.04)", "rgba(45, 138, 133, 0.035)"];
+    const particles = Array.from({ length: 18 }, (_, i) => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 45 + Math.random() * 85,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -0.15 - Math.random() * 0.2,
+      color: bokehColors[i % bokehColors.length]
+    }));
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y + p.r < 0) {
+          p.y = height + p.r;
+          p.x = Math.random() * width;
+        }
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        grad.addColorStop(0, p.color);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(animateCanvas);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+      }, 2600);
+    }
+
+    // 9. BOOTSTRAP
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("yearSpan").textContent = new Date().getFullYear();
+      if (window.lucide) lucide.createIcons();
+      initKetchikanClockAndDay();
+      renderMenu();
+      updateOrderDrawer();
+      setInterval(updateKetchikanStatus, 30000);
+
+      const progressBar = document.getElementById("scrollProgressBar");
+      const cursorAura = document.getElementById("cursorAura");
+
+      window.addEventListener("scroll", () => {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
+        if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+      }, { passive: true });
+
+      window.addEventListener("mousemove", e => {
+        if (cursorAura) {
+          cursorAura.style.left = `${e.clientX}px`;
+          cursorAura.style.top = `${e.clientY}px`;
+        }
+      }, { passive: true });
+
+      document.querySelectorAll(".magnetic-target").forEach(btn => {
+        btn.addEventListener("mousemove", e => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+          btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        });
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate3d(0, 0, 0)";
+        });
+      });
+
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        animateCanvas();
+        if (window.gsap) {
+          gsap.from(".hero-reveal", {
+            y: 26,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: "power3.out"
+          });
+          if (window.ScrollTrigger) {
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.utils.toArray(".reveal-up").forEach(el => {
+              gsap.from(el, {
+                y: 34,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power3.out",
+                scrollTrigger: { trigger: el, start: "top 86%", once: true }
+              });
+            });
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
