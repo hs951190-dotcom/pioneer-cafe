@@ -2843,6 +2843,11 @@ void main() {
       const liveRegionEl = document.getElementById("edgeLiveRegion");
       if (!root || !canvas) return;
 
+      // Keep motion preferences local to this carousel. This was previously
+      // referenced by the animation loop without being declared, stopping the
+      // carousel before its first frame could be painted.
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
       const images = [
         { src: "Screenshot 2026-12-11 212948.jpg", alt: "Pioneer Cafe at Night — Multicolor Awning Lights & Cedar Siding" },
         { src: "Screenshot 2026-12-11 213236.jpg", alt: "Cherry-Red Formica Lunch Counter & Wooden Swivel Stools" },
